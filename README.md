@@ -16,25 +16,7 @@ calendar's **Share** button sends its link.
 
 `shared/` holds the date, overlap and validation rules both sides use.
 
-## First deployment
-
-1. In Cloudflare, open **Workers & Pages** once so the account gets its
-   `workers.dev` address.
-2. In Cloudflare, create an API token from the **Edit Cloudflare Workers**
-   template and add the permission **Account, D1, Edit**.
-3. In this repo, set **Settings, Pages, Source** to **GitHub Actions**.
-4. In **Settings, Secrets and variables, Actions**, add these secrets:
-
-| Secret | Value |
-|---|---|
-| `CLOUDFLARE_API_TOKEN` | The token from step 2 |
-| `CLOUDFLARE_ACCOUNT_ID` | On the Workers & Pages overview |
-| `ADMIN_PASSWORD` | Opens editing. Use a long phrase. |
-| `VIEW_PASSWORD` | Opens the calendar for friends |
-| `RESEND_API_KEY` | A Resend key with sending access |
-| `NOTIFY_EMAIL` | The address of the Resend account |
-
-Every push to `main` then tests and deploys. To change a password, change its
+Every push to `main` tests and deploys. To change a password, change its
 secret and run the **Deploy** workflow again. Everyone who used the old one is
 signed out.
 
