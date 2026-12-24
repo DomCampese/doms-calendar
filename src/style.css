@@ -541,8 +541,9 @@ dialog > p {
   overflow-wrap: anywhere;
 }
 
-.details .notes {
+.notes {
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .actions {

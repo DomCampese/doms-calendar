@@ -35,9 +35,10 @@ signed out.
 - **Friends can leave an email address once the `EMAIL_FROM` secret is set.**
   It is a sender on a domain verified in Resend. They get one email with
   the answer, and with the reason if one was given for declining. The address
-  is deleted when the proposal is answered.
+  is deleted when the proposal is answered. The list of sent emails holds
+  their name instead.
 - **A failed email does not lose the proposal.** It stays in the admin list,
-  and the Worker's logs record the failure.
+  and **Emails** in the admin view shows the failure.
 
 ## Running it locally
 

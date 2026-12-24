@@ -2,7 +2,7 @@ import { applyD1Migrations, createExecutionContext, reset, waitOnExecutionContex
 import { env } from 'cloudflare:workers'
 import type { D1Migration } from '@cloudflare/vitest-plugin'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { CalendarEvent, Proposal, Role } from '../shared/events'
+import type { CalendarEvent, Proposal, Role, SentEmail } from '../shared/events'
 import worker from '../worker/index'
 
 interface Calendar {
@@ -188,6 +188,28 @@ it('sends no email when a friend leaves the address out', async () => {
   const [proposal] = (await calendar(admin)).proposals
   expect((await call('POST', `proposals/${proposal.id}/approve`, { token: admin, body: trip })).status).toBe(200)
   expect(resend).not.toHaveBeenCalled()
+})
+
+it('lists sent and failed emails for the admin only, without addresses', async () => {
+  const admin = await logIn('test-admin')
+  const viewer = await logIn('test-view')
+  await call('POST', 'proposals', { token: viewer, body: { ...trip, proposer: 'Ruth', email: 'ruth@example.com' } })
+  resend.mockImplementation(async () => new Response('ruth@example.com is not allowed', { status: 403 }))
+  const [proposal] = (await calendar(admin)).proposals
+  await call('POST', `proposals/${proposal.id}/decline`, { token: admin, body: { reason: 'Away' } })
+
+  expect((await call('GET', 'emails', { token: viewer })).status).toBe(403)
+  const emails = await (await call('GET', 'emails', { token: admin })).json<SentEmail[]>()
+  expect(emails).toHaveLength(2)
+  expect(emails).toContainEqual(expect.objectContaining({ recipient: 'Dom', error: null }))
+  expect(emails).toContainEqual(
+    expect.objectContaining({
+      recipient: 'Ruth',
+      subject: 'Dom declined: Surprise party',
+      error: 'Resend said: (address) is not allowed',
+    }),
+  )
+  expect(JSON.stringify(emails)).not.toContain('@')
 })
 
 it('refuses anything but one plain address', async () => {

@@ -1,4 +1,4 @@
-import type { CalendarEvent, EventDetails, EventInput, Kind, Proposal } from '../shared/events'
+import type { CalendarEvent, EventDetails, EventInput, Kind, Proposal, SentEmail } from '../shared/events'
 
 interface DetailsRow {
   id: string
@@ -117,8 +117,8 @@ export const addProposal = (
  * The email address is deleted here, so the caller has the only copy.
  */
 export async function approveProposal(db: D1Database, id: string, event: EventInput) {
-  const [asked, added] = await db.batch<{ email: string | null }>([
-    db.prepare('SELECT email FROM proposals WHERE id = ?').bind(id),
+  const [asked, added] = await db.batch<ProposalRow>([
+    db.prepare('SELECT * FROM proposals WHERE id = ?').bind(id),
     db
       .prepare(
         `INSERT INTO events (id, ${EVENT_COLUMNS}) SELECT ?${', ?'.repeat(11)}
@@ -129,7 +129,7 @@ export async function approveProposal(db: D1Database, id: string, event: EventIn
       .prepare(`UPDATE proposals SET state = 'approved', email = NULL WHERE id = ? AND state = 'pending'`)
       .bind(id),
   ])
-  return added.meta.changes > 0 ? { email: asked.results[0].email } : null
+  return added.meta.changes > 0 ? proposalFrom(asked.results[0]) : null
 }
 
 /** Returns null if the proposal was already answered. Deletes the email address, like approveProposal. */
@@ -141,4 +141,17 @@ export async function declineProposal(db: D1Database, id: string) {
       .bind(id),
   ])
   return declined.meta.changes > 0 ? proposalFrom(asked.results[0]) : null
+}
+
+export const addSentEmail = (db: D1Database, email: Omit<SentEmail, 'id' | 'sentAt'>) =>
+  db
+    .prepare('INSERT INTO emails (id, sent_at, recipient, subject, text, error) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(crypto.randomUUID(), new Date().toISOString(), email.recipient, email.subject, email.text, email.error)
+    .run()
+
+export async function listSentEmails(db: D1Database): Promise<SentEmail[]> {
+  const { results } = await db
+    .prepare('SELECT id, sent_at AS sentAt, recipient, subject, text, error FROM emails ORDER BY sent_at DESC LIMIT 100')
+    .all<SentEmail>()
+  return results
 }
