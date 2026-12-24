@@ -5,8 +5,8 @@
   "compatibility_date": "2026-12-17",
   "workers_dev": true,
   "vars": {
-    "SITE_ORIGIN": "https://domcampese.github.io",
-    "SITE_URL": "https://domcampese.github.io/doms-calendar/"
+    "SITE_ORIGIN": "https://calendar.domcampese.com",
+    "SITE_URL": "https://calendar.domcampese.com/"
   },
   "d1_databases": [
     {
