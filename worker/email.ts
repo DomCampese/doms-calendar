@@ -3,14 +3,42 @@ import {
   overlaps,
   type CalendarEvent,
   type EventDetails,
+  type EventInput,
 } from '../shared/events'
 
+interface Email {
+  from: string
+  to: string
+  subject: string
+  text: string
+}
+
+// Resend's shared sender. It only delivers to the Resend account's own address.
+const SHARED_SENDER = 'onboarding@resend.dev'
+
+export const canEmailFriends = (env: Env) => Boolean(env.EMAIL_FROM)
+
+export function acceptedEmail(env: Env, to: string, event: EventInput): Email {
+  const details = [
+    `When: ${describeWhen(event)}`,
+    event.place && !event.busy && `Where: ${event.place}`,
+    event.tentative && 'It is marked as not confirmed yet, so check with Dom before you book anything.',
+  ]
+  const text = [
+    `Dom accepted your plan: ${event.title}.`,
+    details.filter(Boolean).join('\n'),
+    `See the calendar: ${env.SITE_URL}`,
+    'Replies to this email go nowhere. Message Dom instead.',
+  ].join('\n\n')
+  return { from: env.EMAIL_FROM, to, subject: `Dom accepted: ${event.title}`, text }
+}
+
 export function proposalEmail(
+  env: Env,
   proposer: string,
   proposal: EventDetails,
   events: CalendarEvent[],
-  siteUrl: string,
-) {
+): Email {
   const clashes = events.filter((event) => overlaps(event, proposal))
   const text = [
     `${proposer} proposed "${proposal.title}".`,
@@ -23,16 +51,16 @@ export function proposalEmail(
     clashes.length ? 'It overlaps:' : 'It does not overlap anything on your calendar.',
     ...clashes.map((event) => `- ${event.title} (${describeWhen(event)})`),
     '',
-    `Approve or decline it: ${siteUrl}#proposals`,
+    `Approve or decline it: ${env.SITE_URL}#proposals`,
   ]
     .filter((line, i, lines) => line !== '' || lines[i - 1] !== '')
     .join('\n')
-  return { subject: `${proposer} proposed: ${proposal.title}`, text }
+  return { from: SHARED_SENDER, to: env.NOTIFY_EMAIL, subject: `${proposer} proposed: ${proposal.title}`, text }
 }
 
-export async function sendEmail(env: Env, message: { subject: string; text: string }) {
-  if (!env.RESEND_API_KEY || !env.NOTIFY_EMAIL) {
-    console.warn(JSON.stringify({ message: 'proposal email skipped: email is not configured' }))
+export async function sendEmail(env: Env, { from, to, subject, text }: Email) {
+  if (!env.RESEND_API_KEY || !to) {
+    console.warn(JSON.stringify({ message: 'email skipped: email is not configured' }))
     return
   }
   try {
@@ -43,18 +71,18 @@ export async function sendEmail(env: Env, message: { subject: string; text: stri
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        // Resend's shared sender. It only delivers to the Resend account's own address.
-        from: "Dom's Calendar <onboarding@resend.dev>",
-        to: [env.NOTIFY_EMAIL],
-        ...message,
+        from: `Dom's Calendar <${from}>`,
+        to: [to],
+        subject,
+        text,
       }),
     })
     if (!response.ok) {
       console.error(
-        JSON.stringify({ message: 'proposal email failed', status: response.status, body: await response.text() }),
+        JSON.stringify({ message: 'email failed', status: response.status, body: await response.text() }),
       )
     }
   } catch (error) {
-    console.error(JSON.stringify({ message: 'proposal email failed', error: String(error) }))
+    console.error(JSON.stringify({ message: 'email failed', error: String(error) }))
   }
 }

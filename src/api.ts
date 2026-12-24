@@ -5,6 +5,8 @@ const SESSION_KEY = 'doms-calendar-session'
 
 export interface Calendar {
   role: Role
+  /** Whether a friend can ask for an email when their plan is accepted. */
+  emailsFriends: boolean
   events: CalendarEvent[]
   proposals: Proposal[]
 }
@@ -49,8 +51,8 @@ export const loadCalendar = () => call<Calendar>('GET', 'calendar')
 export const addEvent = (event: EventInput) => call('POST', 'events', event)
 export const saveEvent = (id: string, event: EventInput) => call('PUT', `events/${id}`, event)
 export const deleteEvent = (id: string) => call('DELETE', `events/${id}`)
-export const propose = (proposer: string, event: EventInput) =>
-  call('POST', 'proposals', { ...event, proposer })
+export const propose = (proposer: string, email: string, event: EventInput) =>
+  call('POST', 'proposals', { ...event, proposer, email })
 export const approve = (id: string, event: EventInput) =>
   call('POST', `proposals/${id}/approve`, event)
 export const decline = (id: string) => call('POST', `proposals/${id}/decline`)

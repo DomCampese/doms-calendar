@@ -35,12 +35,14 @@ export interface CalendarEvent extends Omit<EventInput, 'kind'> {
 export interface Proposal extends EventDetails {
   id: string
   proposer: string
+  /** Where to say the plan was accepted. Null if none was given. */
+  email: string | null
   createdAt: string
 }
 
 export type Role = 'admin' | 'viewer'
 
-export const LIMITS = { title: 120, people: 200, place: 200, notes: 2000, proposer: 60 }
+export const LIMITS = { title: 120, people: 200, place: 200, notes: 2000, proposer: 60, email: 254 }
 const MAX_DAYS = 366
 
 const spanStart = (e: When) => `${e.startDate}T${e.startTime ?? '00:00'}`
@@ -101,6 +103,15 @@ export function readText(input: Fields, field: keyof typeof LIMITS, label: strin
     throw new InvalidInput(`${label} is longer than ${LIMITS[field]} characters.`)
   }
   return value
+}
+
+// One plain address: no spaces, lists or display names.
+const EMAIL = /^[^\s@<>,;:"()]+@[^\s@<>,;:"()]+\.[^\s@<>,;:"()]+$/
+
+export function readEmail(input: Fields) {
+  const email = readText(input, 'email', 'The email')
+  if (email && !EMAIL.test(email)) throw new InvalidInput('That email address does not look right.')
+  return email || null
 }
 
 export function readDetails(input: Fields): EventDetails {

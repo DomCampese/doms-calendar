@@ -51,6 +51,7 @@ jobs:
           VIEW_PASSWORD: ${{ secrets.VIEW_PASSWORD }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
           WRANGLER_OUTPUT_FILE_PATH: wrangler-output.ndjson
         run: |
           node scripts/prepare-deploy.mjs
