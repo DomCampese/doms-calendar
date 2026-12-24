@@ -6,14 +6,18 @@ interface Poster {
   art: ComponentChildren
 }
 
-const PAPER = '#fbf5ea'
-const INK = '#1c1a2b'
+const PAPER = '#fafaf6'
+const INK = '#131c46'
 const TOMATO = '#d13a22'
 const COBALT = '#2546c0'
 const MARIGOLD = '#f6b72b'
 const GREEN = '#1c7348'
 const PINK = '#f3a3b7'
 const SKY = '#9cc9ea'
+const NAVY = '#182a70'
+const ROYAL = '#2f66d8'
+const PERIWINKLE = '#8fa3f0'
+const ICE = '#c6dcf6'
 
 const repeat = <T,>(count: number, draw: (i: number) => T) => Array.from({ length: count }, (_, i) => draw(i))
 
@@ -67,7 +71,7 @@ export const POSTERS: Poster[] = [
     ),
   },
   {
-    ground: PINK,
+    ground: ICE,
     text: INK,
     art: (
       <>
@@ -90,7 +94,7 @@ export const POSTERS: Poster[] = [
     ),
   },
   {
-    ground: '#8796e6',
+    ground: PERIWINKLE,
     text: INK,
     art: (
       <>
@@ -104,20 +108,20 @@ export const POSTERS: Poster[] = [
     ),
   },
   {
-    ground: MARIGOLD,
-    text: INK,
+    ground: ROYAL,
+    text: PAPER,
     art: (
       <>
         <Tulip x={650} y={150} color={PAPER} />
         <Tulip x={780} y={90} color={TOMATO} />
         <Tulip x={910} y={140} color={PINK} />
-        <Tulip x={1030} y={80} color={COBALT} />
+        <Tulip x={1030} y={80} color={MARIGOLD} />
         <Tulip x={1140} y={160} color={TOMATO} />
       </>
     ),
   },
   {
-    ground: '#1f8f86',
+    ground: COBALT,
     text: PAPER,
     art: (
       <>
@@ -128,8 +132,8 @@ export const POSTERS: Poster[] = [
     ),
   },
   {
-    ground: TOMATO,
-    text: PAPER,
+    ground: SKY,
+    text: INK,
     art: (
       <>
         <circle cx="860" cy="200" r="140" fill={MARIGOLD} />
@@ -138,15 +142,15 @@ export const POSTERS: Poster[] = [
             key={row}
             transform={`translate(${row % 2 ? 420 : 460} ${232 + row * 44})`}
             d={`M-140 200C-80 130-60 60 0 20${'c30-40 60-40 90 0'.repeat(10)}V200z`}
-            fill={[SKY, COBALT, INK][row]}
+            fill={[ROYAL, COBALT, NAVY][row]}
           />
         ))}
       </>
     ),
   },
   {
-    ground: '#ef8224',
-    text: INK,
+    ground: ROYAL,
+    text: PAPER,
     art: (
       <g transform="rotate(-10 860 160)">
         <path d="M590 90h560c0 170-120 262-280 262S590 260 590 90z" fill={GREEN} />
@@ -159,8 +163,8 @@ export const POSTERS: Poster[] = [
     ),
   },
   {
-    ground: GREEN,
-    text: PAPER,
+    ground: ICE,
+    text: INK,
     art: (
       <>
         <path d="M720 120c-60-40-140-6-140 86 0 80 56 138 100 138 18 0 26-8 40-8s22 8 40 8c44 0 100-58 100-138 0-92-80-126-140-86z" fill={TOMATO} />
@@ -174,12 +178,12 @@ export const POSTERS: Poster[] = [
     ),
   },
   {
-    ground: '#54306f',
+    ground: NAVY,
     text: PAPER,
     art: (
       <>
         <circle cx="990" cy="130" r="100" fill={MARIGOLD} />
-        <path d="M440 360c160-90 300-90 420-40s240 0 340-40v80z" fill={INK} />
+        <path d="M440 360c160-90 300-90 420-40s240 0 340-40v80z" fill={COBALT} />
         <g fill="#ef8224">
           <ellipse cx="700" cy="240" rx="62" ry="80" />
           <ellipse cx="820" cy="240" rx="62" ry="80" />
@@ -191,7 +195,7 @@ export const POSTERS: Poster[] = [
     ),
   },
   {
-    ground: '#f1c9a5',
+    ground: PERIWINKLE,
     text: INK,
     art: (
       <>
@@ -203,15 +207,15 @@ export const POSTERS: Poster[] = [
     ),
   },
   {
-    ground: '#0f5a43',
+    ground: NAVY,
     text: PAPER,
     art: (
       <>
-        <path d="M460-10C600 110 760 120 880 70s220-60 340 40" stroke={INK} stroke-width="7" fill="none" />
-        {([[560, 62, TOMATO], [680, 92, MARIGOLD], [800, 92, PINK], [920, 54, SKY], [1040, 34, TOMATO], [1150, 62, MARIGOLD]] as const).map(
+        <path d="M460-10C600 110 760 120 880 70s220-60 340 40" stroke={SKY} stroke-width="7" fill="none" />
+        {([[560, 62, TOMATO], [680, 92, MARIGOLD], [800, 92, PINK], [920, 54, PAPER], [1040, 34, TOMATO], [1150, 62, MARIGOLD]] as const).map(
           ([x, y, color]) => (
             <g key={x} transform={`translate(${x} ${y})`}>
-              <path d="M-13-6h26v26h-26z" fill={INK} />
+              <path d="M-13-6h26v26h-26z" fill={SKY} />
               <path d="M-17 20h34c22 38 8 82-17 104-25-22-39-66-17-104z" fill={color} />
             </g>
           ),
