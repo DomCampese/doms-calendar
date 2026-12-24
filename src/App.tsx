@@ -3,6 +3,7 @@ import { formatDate, isoDate } from '../shared/dates'
 import {
   byStart,
   describeWhen,
+  LIMITS,
   overlaps,
   type CalendarEvent,
   type EventInput,
@@ -24,7 +25,7 @@ type Panel =
   | { name: 'event'; event: CalendarEvent }
   | { name: 'form'; start: EventInput; editingId?: string; proposal?: Proposal }
   | { name: 'proposals' }
-  | { name: 'sent' }
+  | { name: 'sent'; emailed: boolean }
 
 const PROPOSALS_HASH = '#proposals'
 
@@ -107,7 +108,7 @@ export function App() {
     else if (isAdmin) await api.addEvent(event)
     else await api.propose(proposer, email, event)
     await refresh()
-    setPanel(isAdmin ? null : { name: 'sent' })
+    setPanel(isAdmin ? null : { name: 'sent', emailed: email !== '' })
   }
 
   return (
@@ -231,7 +232,11 @@ export function App() {
 
       {panel?.name === 'sent' && (
         <Dialog key="sent" title="Sent to Dom" onClose={closePanel}>
-          <p>It will appear on the calendar once it's approved.</p>
+          <p>
+            {panel.emailed
+              ? "You'll get an email when Dom accepts or declines it. If it's accepted, it also shows up on the calendar."
+              : "It will appear on the calendar once it's approved."}
+          </p>
           <button type="button" class="primary" onClick={closePanel}>Done</button>
         </Dialog>
       )}
@@ -286,9 +291,11 @@ interface ProposalProps {
 
 function ProposalCard({ proposal, clashes, onApprove, onAnswered }: ProposalProps) {
   const [error, setError] = useState('')
+  const [reason, setReason] = useState('')
+  const [declining, setDeclining] = useState(false)
   async function decline() {
     try {
-      await api.decline(proposal.id)
+      await api.decline(proposal.id, reason)
       await onAnswered()
     } catch (problem) {
       setError((problem as Error).message)
@@ -298,7 +305,7 @@ function ProposalCard({ proposal, clashes, onApprove, onAnswered }: ProposalProp
     <article class="proposal">
       <h3>{proposal.title}</h3>
       <p>From {proposal.proposer}</p>
-      {proposal.email && <p>If you approve this, {proposal.email} gets an email.</p>}
+      {proposal.email && <p>Your answer will be emailed to {proposal.email}.</p>}
       <EventCard event={{ ...proposal, tentative: false, busy: false }} />
       {clashes.length > 0 && (
         <div class="clash">
@@ -307,10 +314,28 @@ function ProposalCard({ proposal, clashes, onApprove, onAnswered }: ProposalProp
         </div>
       )}
       {error && <p class="error" role="alert">{error}</p>}
-      <div class="actions">
-        <button type="button" class="primary" onClick={onApprove}>Review and approve</button>
-        <button type="button" onClick={() => void decline()}>Decline</button>
-      </div>
+      {declining ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            void decline()
+          }}
+        >
+          <label>
+            Reason (optional)
+            <textarea rows={2} autofocus maxLength={LIMITS.reason} value={reason} onInput={(e) => setReason(e.currentTarget.value)} />
+          </label>
+          <div class="actions">
+            <button type="submit" class="danger">Decline and email</button>
+            <button type="button" onClick={() => setDeclining(false)}>Back</button>
+          </div>
+        </form>
+      ) : (
+        <div class="actions">
+          <button type="button" class="primary" onClick={onApprove}>Review and approve</button>
+          <button type="button" onClick={() => (proposal.email ? setDeclining(true) : void decline())}>Decline</button>
+        </div>
+      )}
     </article>
   )
 }

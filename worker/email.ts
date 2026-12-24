@@ -18,6 +18,8 @@ const SHARED_SENDER = 'onboarding@resend.dev'
 
 export const canEmailFriends = (env: Env) => Boolean(env.EMAIL_FROM)
 
+const NO_REPLIES = 'Replies to this email go nowhere. Message Dom instead.'
+
 export function acceptedEmail(env: Env, to: string, event: EventInput): Email {
   const details = [
     `When: ${describeWhen(event)}`,
@@ -28,9 +30,22 @@ export function acceptedEmail(env: Env, to: string, event: EventInput): Email {
     `Dom accepted your plan: ${event.title}.`,
     details.filter(Boolean).join('\n'),
     `See the calendar: ${env.SITE_URL}`,
-    'Replies to this email go nowhere. Message Dom instead.',
+    NO_REPLIES,
   ].join('\n\n')
   return { from: env.EMAIL_FROM, to, subject: `Dom accepted: ${event.title}`, text }
+}
+
+export function declinedEmail(env: Env, to: string, plan: EventDetails, reason: string): Email {
+  const text = [
+    `Dom declined your plan: ${plan.title}.`,
+    `When: ${describeWhen(plan)}`,
+    reason && `Reason: ${reason}`,
+    `Pick another date and suggest it again: ${env.SITE_URL}`,
+    NO_REPLIES,
+  ]
+    .filter(Boolean)
+    .join('\n\n')
+  return { from: env.EMAIL_FROM, to, subject: `Dom declined: ${plan.title}`, text }
 }
 
 export function proposalEmail(

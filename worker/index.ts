@@ -9,7 +9,7 @@ import {
   type Role,
 } from '../shared/events'
 import { createToken, requireRole, roleForPassword } from './auth'
-import { acceptedEmail, canEmailFriends, proposalEmail, sendEmail } from './email'
+import { acceptedEmail, canEmailFriends, declinedEmail, proposalEmail, sendEmail } from './email'
 import { HttpError, readJson } from './http'
 import { takeHit } from './rateLimit'
 import * as store from './store'
@@ -119,8 +119,11 @@ const ROUTES: Route[] = [
     method: 'POST',
     path: /^\/api\/proposals\/([\w-]+)\/decline$/,
     adminOnly: true,
-    async handle({ env, id }) {
-      if (!(await store.declineProposal(env.DB, id))) throw alreadyAnswered()
+    async handle({ request, env, ctx, id }) {
+      const reason = readText(await readBody(request), 'reason', 'The reason')
+      const declined = await store.declineProposal(env.DB, id)
+      if (!declined) throw alreadyAnswered()
+      if (declined.email) ctx.waitUntil(sendEmail(env, declinedEmail(env, declined.email, declined, reason)))
       return {}
     },
   },

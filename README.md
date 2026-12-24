@@ -33,8 +33,9 @@ signed out.
 - **Resend's shared sender delivers only to the Resend account's own
   address.** Proposal emails use it, so `NOTIFY_EMAIL` must be that address.
 - **Friends can leave an email address once the `EMAIL_FROM` secret is set.**
-  It is a sender on a domain verified in Resend. They get one email if the
-  proposal is accepted. The address is deleted when the proposal is answered.
+  It is a sender on a domain verified in Resend. They get one email with
+  the answer, and with the reason if one was given for declining. The address
+  is deleted when the proposal is answered.
 - **A failed email does not lose the proposal.** It stays in the admin list,
   and the Worker's logs record the failure.
 
