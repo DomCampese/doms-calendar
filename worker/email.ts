@@ -4,15 +4,11 @@ import {
   type CalendarEvent,
   type EventDetails,
   type EventInput,
-  type Proposal,
 } from '../shared/events'
-import { addSentEmail } from './store'
 
 interface Email {
   from: string
   to: string
-  /** The name to list the email under. */
-  recipient: string
   subject: string
   text: string
 }
@@ -24,7 +20,7 @@ export const canEmailFriends = (env: Env) => Boolean(env.EMAIL_FROM)
 
 const NO_REPLIES = 'Replies to this email go nowhere. Message Dom instead.'
 
-export function acceptedEmail(env: Env, to: string, proposer: string, event: EventInput): Email {
+export function acceptedEmail(env: Env, to: string, event: EventInput): Email {
   const details = [
     `When: ${describeWhen(event)}`,
     event.place && !event.busy && `Where: ${event.place}`,
@@ -36,10 +32,10 @@ export function acceptedEmail(env: Env, to: string, proposer: string, event: Eve
     `See the calendar: ${env.SITE_URL}`,
     NO_REPLIES,
   ].join('\n\n')
-  return { from: env.EMAIL_FROM, to, recipient: proposer, subject: `Dom accepted: ${event.title}`, text }
+  return { from: env.EMAIL_FROM, to, subject: `Dom accepted: ${event.title}`, text }
 }
 
-export function declinedEmail(env: Env, to: string, plan: Proposal, reason: string): Email {
+export function declinedEmail(env: Env, to: string, plan: EventDetails, reason: string): Email {
   const text = [
     `Dom declined your plan: ${plan.title}.`,
     `When: ${describeWhen(plan)}`,
@@ -49,7 +45,7 @@ export function declinedEmail(env: Env, to: string, plan: Proposal, reason: stri
   ]
     .filter(Boolean)
     .join('\n\n')
-  return { from: env.EMAIL_FROM, to, recipient: plan.proposer, subject: `Dom declined: ${plan.title}`, text }
+  return { from: env.EMAIL_FROM, to, subject: `Dom declined: ${plan.title}`, text }
 }
 
 export function proposalEmail(
@@ -77,7 +73,6 @@ export function proposalEmail(
   return {
     from: SHARED_SENDER,
     to: env.NOTIFY_EMAIL,
-    recipient: 'Dom',
     subject: `${proposer} proposed: ${proposal.title}`,
     text,
   }
@@ -100,7 +95,7 @@ async function deliver(env: Env, { from, to, subject, text }: Email) {
         text,
       }),
     })
-    // Resend can quote the address, which must not outlive the proposal.
+    // Resend can quote the address, which must not reach the logs.
     return response.ok ? null : `Resend said: ${(await response.text()).replaceAll(to, '(address)').slice(0, 500)}`
   } catch (error) {
     return `Could not reach Resend. ${String(error)}`
@@ -110,6 +105,4 @@ async function deliver(env: Env, { from, to, subject, text }: Email) {
 export async function sendEmail(env: Env, email: Email) {
   const error = await deliver(env, email)
   if (error) console.error(JSON.stringify({ message: 'email failed', error }))
-  const { recipient, subject, text } = email
-  await addSentEmail(env.DB, { recipient, subject, text, error })
 }

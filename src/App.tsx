@@ -18,7 +18,6 @@ import { KIND_LABELS, LEGEND } from './kinds'
 import { Login } from './Login'
 import { MonthGrid } from './MonthGrid'
 import { PosterArt, POSTERS } from './posters'
-import { SentEmails } from './SentEmails'
 import { ShareButton } from './ShareButton'
 
 type Panel =
@@ -26,7 +25,6 @@ type Panel =
   | { name: 'event'; event: CalendarEvent }
   | { name: 'form'; start: EventInput; editingId?: string; proposal?: Proposal }
   | { name: 'proposals' }
-  | { name: 'emails' }
   | { name: 'sent'; emailed: boolean }
 
 const PROPOSALS_HASH = '#proposals'
@@ -126,12 +124,7 @@ export function App() {
             {proposals.length === 1 ? '1 proposal' : `${proposals.length} proposals`}
           </button>
         )}
-        {isAdmin && (
-          <>
-            <button type="button" class="plain" onClick={() => setPanel({ name: 'emails' })}>Emails</button>
-            <a class="button plain" href="https://resend.com/emails" target="_blank" rel="noreferrer">Resend</a>
-          </>
-        )}
+        {isAdmin && <a class="button plain" href="https://resend.com/emails" target="_blank" rel="noreferrer">Resend</a>}
         <ShareButton />
         <button type="button" class="plain" onClick={signOut}>Sign out</button>
         <button type="button" class="primary" disabled={!calendar} onClick={() => openForm(inThisMonth || view === 'list' ? today : firstDay)}>{addLabel}</button>
@@ -235,12 +228,6 @@ export function App() {
               onAnswered={refresh}
             />
           ))}
-        </Dialog>
-      )}
-
-      {panel?.name === 'emails' && (
-        <Dialog key="emails" title="Emails sent" onClose={closePanel}>
-          <SentEmails />
         </Dialog>
       )}
 
