@@ -31,6 +31,7 @@ export function Login({ month, onDone }: { month: number; onDone(): void }) {
         </label>
         {error && <p class="error" role="alert">{error}</p>}
         <button type="submit" class="primary" disabled={checking}>{checking ? 'Checking…' : 'Open'}</button>
+        <a href={`${import.meta.env.BASE_URL}about/`}>What is this calendar for?</a>
       </form>
       <PosterArt month={month} />
     </main>

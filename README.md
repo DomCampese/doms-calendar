@@ -11,6 +11,9 @@ admin password opens the same page with editing and a list of proposals.
 | Data | Cloudflare D1 | `migrations/` |
 | Proposal emails | Resend | `worker/email.ts` |
 
+The page at `/about/` explains the calendar and needs no password. The
+calendar's **Share** button sends its link.
+
 `shared/` holds the date, overlap and validation rules both sides use.
 
 ## First deployment
