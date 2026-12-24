@@ -1,0 +1,312 @@
+import { useCallback, useEffect, useState } from 'preact/hooks'
+import { formatDate, isoDate } from '../shared/dates'
+import {
+  byStart,
+  describeWhen,
+  overlaps,
+  type CalendarEvent,
+  type EventInput,
+  type Proposal,
+} from '../shared/events'
+import { monthOf, shiftMonth, shownOn } from '../shared/month'
+import * as api from './api'
+import { Agenda, AgendaRow } from './Agenda'
+import { Dialog } from './Dialog'
+import { blankEvent, EventForm } from './EventForm'
+import { KIND_LABELS, LEGEND } from './kinds'
+import { Login } from './Login'
+import { MonthGrid } from './MonthGrid'
+import { PosterArt, POSTERS } from './posters'
+
+type Panel =
+  | { name: 'day'; date: string }
+  | { name: 'event'; event: CalendarEvent }
+  | { name: 'form'; start: EventInput; editingId?: string; proposal?: Proposal }
+  | { name: 'proposals' }
+  | { name: 'sent' }
+
+const PROPOSALS_HASH = '#proposals'
+
+function localToday() {
+  const now = new Date()
+  return isoDate(now.getFullYear(), now.getMonth() + 1, now.getDate())
+}
+
+const asInput = ({ kind, ...event }: CalendarEvent): EventInput => ({
+  ...event,
+  kind: kind === 'busy' ? 'other' : kind,
+})
+
+const fromProposal = (proposal: Proposal): EventInput => ({
+  ...proposal,
+  people: proposal.people || proposal.proposer,
+  tentative: false,
+  busy: false,
+})
+
+export function App() {
+  const [today, setToday] = useState(localToday)
+  const [month, setMonth] = useState(() => monthOf(localToday()))
+  const [view, setView] = useState<'month' | 'list'>('month')
+  const [signedIn, setSignedIn] = useState(api.hasSession)
+  const [calendar, setCalendar] = useState<api.Calendar | null>(null)
+  const [error, setError] = useState('')
+  const [panel, setPanel] = useState<Panel | null>(null)
+  const closePanel = () => setPanel(null)
+
+  const signOut = useCallback(() => {
+    api.endSession()
+    setCalendar(null)
+    setPanel(null)
+    setSignedIn(false)
+  }, [])
+
+  const refresh = useCallback(async () => {
+    setToday(localToday())
+    try {
+      setCalendar(await api.loadCalendar())
+      setError('')
+    } catch (problem) {
+      if (problem instanceof api.ApiError && problem.status === 401) signOut()
+      else setError((problem as Error).message)
+    }
+  }, [signOut])
+
+  useEffect(() => {
+    if (!signedIn) return
+    void refresh()
+    const onFocus = () => void refresh()
+    window.addEventListener('focus', onFocus)
+    return () => window.removeEventListener('focus', onFocus)
+  }, [signedIn, refresh])
+
+  const role = calendar?.role
+  useEffect(() => {
+    if (role === 'admin' && location.hash === PROPOSALS_HASH) {
+      setPanel({ name: 'proposals' })
+      history.replaceState(null, '', location.pathname)
+    }
+  }, [role])
+
+  if (!signedIn) return <Login month={monthOf(today).month} onDone={() => setSignedIn(true)} />
+
+  const poster = POSTERS[month.month - 1]
+  const events = calendar?.events ?? []
+  const proposals = calendar?.proposals ?? []
+  const isAdmin = role === 'admin'
+  const addLabel = isAdmin ? 'Add a plan' : 'Suggest a plan'
+  const openForm = (date: string) => setPanel({ name: 'form', start: blankEvent(date) })
+  const openEvent = (event: CalendarEvent) => setPanel({ name: 'event', event })
+  const firstDay = isoDate(month.year, month.month, 1)
+  const inThisMonth = monthOf(today).month === month.month && monthOf(today).year === month.year
+
+  async function submit(form: Extract<Panel, { name: 'form' }>, event: EventInput, proposer: string) {
+    if (form.proposal) await api.approve(form.proposal.id, event)
+    else if (form.editingId) await api.saveEvent(form.editingId, event)
+    else if (isAdmin) await api.addEvent(event)
+    else await api.propose(proposer, event)
+    await refresh()
+    setPanel(isAdmin ? null : { name: 'sent' })
+  }
+
+  return (
+    <div class="page" data-view={view} style={{ '--ground': poster.ground, '--ground-text': poster.text }}>
+      <header class="top">
+        <h1>Dom's Calendar</h1>
+        <div class="views" role="group" aria-label="View">
+          <button type="button" aria-pressed={view === 'month'} onClick={() => setView('month')}>Month</button>
+          <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>List</button>
+        </div>
+        {proposals.length > 0 && (
+          <button type="button" class="plain" onClick={() => setPanel({ name: 'proposals' })}>
+            {proposals.length === 1 ? '1 proposal' : `${proposals.length} proposals`}
+          </button>
+        )}
+        <button type="button" class="plain" onClick={signOut}>Sign out</button>
+        <button type="button" class="primary" disabled={!calendar} onClick={() => openForm(inThisMonth || view === 'list' ? today : firstDay)}>{addLabel}</button>
+      </header>
+
+      {error && <p class="error banner" role="alert">{error} <button type="button" onClick={() => void refresh()}>Try again</button></p>}
+
+      <main class="sheet" aria-busy={!calendar && !error}>
+        <div class="month-view">
+          <div class="poster">
+            <PosterArt month={month.month} />
+            <h2 aria-live="polite">
+              {formatDate(firstDay, { month: 'long' })} <span>{month.year}</span>
+            </h2>
+            <nav aria-label="Change month">
+              <button type="button" onClick={() => setMonth(shiftMonth(month, -1))}>
+                {formatDate(isoDate(2000, shiftMonth(month, -1).month, 1), { month: 'short' })}
+              </button>
+              <button type="button" disabled={inThisMonth} onClick={() => setMonth(monthOf(today))}>Today</button>
+              <button type="button" onClick={() => setMonth(shiftMonth(month, 1))}>
+                {formatDate(isoDate(2000, shiftMonth(month, 1).month, 1), { month: 'short' })}
+              </button>
+            </nav>
+          </div>
+          <MonthGrid month={month} today={today} events={events} onDay={(date) => setPanel({ name: 'day', date })} onEvent={openEvent} />
+        </div>
+        <div class="list-view">
+          {calendar && <Agenda events={events} today={today} onEvent={openEvent} />}
+        </div>
+        <footer>
+          <ul class="legend">
+            {LEGEND.map((kind) => (
+              <li key={kind}><i class={`bar kind-${kind}`} />{KIND_LABELS[kind]}</li>
+            ))}
+            <li><i class="bar kind-out tentative" />Not confirmed yet</li>
+          </ul>
+        </footer>
+      </main>
+
+      {panel?.name === 'day' && (
+        <Dialog key={panel.date} title={formatDate(panel.date, { weekday: 'long', month: 'long', day: 'numeric' })} onClose={closePanel}>
+          {events.some((e) => shownOn(e, panel.date)) ? (
+            <ul class="day-list">
+              {events.filter((e) => shownOn(e, panel.date)).sort(byStart).map((event) => (
+                <AgendaRow key={event.id} event={event} onEvent={openEvent} />
+              ))}
+            </ul>
+          ) : (
+            <p>Nothing planned.</p>
+          )}
+          {(isAdmin || panel.date >= today) && (
+            <button type="button" class="primary" onClick={() => openForm(panel.date)}>{addLabel}</button>
+          )}
+        </Dialog>
+      )}
+
+      {panel?.name === 'event' && (
+        <Dialog key={panel.event.id} title={panel.event.title} onClose={closePanel}>
+          <EventCard event={panel.event} />
+          {isAdmin && (
+            <AdminActions
+              event={panel.event}
+              onEdit={() => setPanel({ name: 'form', start: asInput(panel.event), editingId: panel.event.id })}
+              onDeleted={async () => {
+                await refresh()
+                closePanel()
+              }}
+            />
+          )}
+        </Dialog>
+      )}
+
+      {panel?.name === 'form' && role && (
+        <Dialog
+          key={`form-${panel.editingId ?? panel.proposal?.id ?? 'new'}`}
+          title={panel.proposal ? `Approve ${panel.proposal.proposer}'s plan` : panel.editingId ? 'Edit plan' : addLabel}
+          onClose={closePanel}
+        >
+          {!isAdmin && <p>Dom gets an email. Your plan shows up here once it's approved.</p>}
+          <EventForm
+            role={role}
+            start={panel.start}
+            events={events}
+            editingId={panel.editingId}
+            submitLabel={panel.proposal ? 'Approve' : panel.editingId ? 'Save' : isAdmin ? 'Add' : 'Send to Dom'}
+            onSubmit={(event, proposer) => submit(panel, event, proposer)}
+          />
+        </Dialog>
+      )}
+
+      {panel?.name === 'proposals' && (
+        <Dialog key="proposals" title="Proposals" onClose={closePanel}>
+          {proposals.length === 0 && <p>Nothing waiting for an answer.</p>}
+          {proposals.map((proposal) => (
+            <ProposalCard
+              key={proposal.id}
+              proposal={proposal}
+              clashes={events.filter((event) => overlaps(event, proposal))}
+              onApprove={() => setPanel({ name: 'form', start: fromProposal(proposal), proposal })}
+              onAnswered={refresh}
+            />
+          ))}
+        </Dialog>
+      )}
+
+      {panel?.name === 'sent' && (
+        <Dialog key="sent" title="Sent to Dom" onClose={closePanel}>
+          <p>It will appear on the calendar once it's approved.</p>
+          <button type="button" class="primary" onClick={closePanel}>Done</button>
+        </Dialog>
+      )}
+    </div>
+  )
+}
+
+function EventCard({ event }: { event: CalendarEvent }) {
+  return (
+    <dl class="details">
+      <dt>When</dt>
+      <dd>{describeWhen(event)}{event.tentative && ' (not confirmed yet)'}</dd>
+      {event.kind !== 'busy' && <><dt>Type</dt><dd>{KIND_LABELS[event.kind]}</dd></>}
+      {event.people && <><dt>With</dt><dd>{event.people}</dd></>}
+      {event.place && <><dt>Where</dt><dd>{event.place}</dd></>}
+      {event.notes && <><dt>Notes</dt><dd class="notes">{event.notes}</dd></>}
+      {event.busy && event.kind !== 'busy' && <><dt>Friends see</dt><dd>Busy, with no details</dd></>}
+    </dl>
+  )
+}
+
+function AdminActions({ event, onEdit, onDeleted }: { event: CalendarEvent; onEdit(): void; onDeleted(): Promise<void> }) {
+  const [confirming, setConfirming] = useState(false)
+  const [error, setError] = useState('')
+  async function remove() {
+    try {
+      await api.deleteEvent(event.id)
+      await onDeleted()
+    } catch (problem) {
+      setError((problem as Error).message)
+    }
+  }
+  return (
+    <>
+      {error && <p class="error" role="alert">{error}</p>}
+      <div class="actions">
+        <button type="button" class="primary" onClick={onEdit}>Edit</button>
+        {confirming
+          ? <button type="button" class="danger" onClick={() => void remove()}>Yes, delete it</button>
+          : <button type="button" onClick={() => setConfirming(true)}>Delete</button>}
+      </div>
+    </>
+  )
+}
+
+interface ProposalProps {
+  proposal: Proposal
+  clashes: CalendarEvent[]
+  onApprove(): void
+  onAnswered(): Promise<void>
+}
+
+function ProposalCard({ proposal, clashes, onApprove, onAnswered }: ProposalProps) {
+  const [error, setError] = useState('')
+  async function decline() {
+    try {
+      await api.decline(proposal.id)
+      await onAnswered()
+    } catch (problem) {
+      setError((problem as Error).message)
+    }
+  }
+  return (
+    <article class="proposal">
+      <h3>{proposal.title}</h3>
+      <p>From {proposal.proposer}</p>
+      <EventCard event={{ ...proposal, tentative: false, busy: false }} />
+      {clashes.length > 0 && (
+        <div class="clash">
+          <strong>This overlaps</strong>
+          <ul>{clashes.map((e) => <li key={e.id}>{e.title}, {describeWhen(e)}</li>)}</ul>
+        </div>
+      )}
+      {error && <p class="error" role="alert">{error}</p>}
+      <div class="actions">
+        <button type="button" class="primary" onClick={onApprove}>Review and approve</button>
+        <button type="button" onClick={() => void decline()}>Decline</button>
+      </div>
+    </article>
+  )
+}
