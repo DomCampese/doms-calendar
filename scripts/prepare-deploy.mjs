@@ -4,7 +4,8 @@ import { readFileSync, writeFileSync } from 'node:fs'
 
 const DATABASE = 'doms-calendar'
 const REQUIRED = ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', 'ADMIN_PASSWORD', 'VIEW_PASSWORD', 'RESEND_API_KEY', 'NOTIFY_EMAIL']
-const WORKER_SECRETS = ['ADMIN_PASSWORD', 'VIEW_PASSWORD', 'RESEND_API_KEY', 'NOTIFY_EMAIL']
+// EMAIL_FROM is optional. Friends are not offered an email while it is empty.
+const WORKER_SECRETS = ['ADMIN_PASSWORD', 'VIEW_PASSWORD', 'RESEND_API_KEY', 'NOTIFY_EMAIL', 'EMAIL_FROM']
 
 function fail(message) {
   console.error(`::error::${message}`)
@@ -36,6 +37,6 @@ writeFileSync(
 )
 writeFileSync(
   'worker-secrets.json',
-  JSON.stringify(Object.fromEntries(WORKER_SECRETS.map((name) => [name, process.env[name]]))),
+  JSON.stringify(Object.fromEntries(WORKER_SECRETS.map((name) => [name, process.env[name] ?? '']))),
   { mode: 0o600 },
 )

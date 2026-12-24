@@ -675,6 +675,12 @@ form .switch {
   accent-color: var(--ink);
 }
 
+.event-form small {
+  color: var(--faded);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
 .switch small {
   display: block;
   color: var(--faded);

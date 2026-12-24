@@ -20,6 +20,7 @@ interface EventRow extends DetailsRow {
 
 interface ProposalRow extends DetailsRow {
   proposer: string
+  email: string | null
   created_at: string
 }
 
@@ -91,21 +92,31 @@ export async function listPending(db: D1Database): Promise<Proposal[]> {
   return results.map((row) => ({
     ...detailsFrom(row),
     proposer: row.proposer,
+    email: row.email,
     createdAt: row.created_at,
   }))
 }
 
-export const addProposal = (db: D1Database, proposer: string, details: EventDetails) =>
+export const addProposal = (
+  db: D1Database,
+  proposer: string,
+  email: string | null,
+  details: EventDetails,
+) =>
   db
     .prepare(
-      `INSERT INTO proposals (id, proposer, created_at, ${DETAIL_COLUMNS}) VALUES (?${', ?'.repeat(11)})`,
+      `INSERT INTO proposals (id, proposer, email, created_at, ${DETAIL_COLUMNS}) VALUES (?${', ?'.repeat(12)})`,
     )
-    .bind(crypto.randomUUID(), proposer, new Date().toISOString(), ...detailValues(details))
+    .bind(crypto.randomUUID(), proposer, email, new Date().toISOString(), ...detailValues(details))
     .run()
 
-/** Returns false if the proposal was already answered, for example in another tab. */
+/**
+ * Returns null if the proposal was already answered, for example in another tab.
+ * The email address is deleted here, so the caller has the only copy.
+ */
 export async function approveProposal(db: D1Database, id: string, event: EventInput) {
-  const [added] = await db.batch([
+  const [asked, added] = await db.batch<{ email: string | null }>([
+    db.prepare('SELECT email FROM proposals WHERE id = ?').bind(id),
     db
       .prepare(
         `INSERT INTO events (id, ${EVENT_COLUMNS}) SELECT ?${', ?'.repeat(11)}
@@ -113,15 +124,15 @@ export async function approveProposal(db: D1Database, id: string, event: EventIn
       )
       .bind(crypto.randomUUID(), ...eventValues(event), id),
     db
-      .prepare(`UPDATE proposals SET state = 'approved' WHERE id = ? AND state = 'pending'`)
+      .prepare(`UPDATE proposals SET state = 'approved', email = NULL WHERE id = ? AND state = 'pending'`)
       .bind(id),
   ])
-  return added.meta.changes > 0
+  return added.meta.changes > 0 ? { email: asked.results[0].email } : null
 }
 
 export async function declineProposal(db: D1Database, id: string) {
   const { meta } = await db
-    .prepare(`UPDATE proposals SET state = 'declined' WHERE id = ? AND state = 'pending'`)
+    .prepare(`UPDATE proposals SET state = 'declined', email = NULL WHERE id = ? AND state = 'pending'`)
     .bind(id)
     .run()
   return meta.changes > 0

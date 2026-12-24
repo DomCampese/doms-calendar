@@ -140,6 +140,64 @@ it('keeps a proposal when the email fails, and declines it', async () => {
   expect([after.events, after.proposals]).toEqual([[], []])
 })
 
+it('emails the friend once when their plan is accepted, and forgets the address', async () => {
+  const admin = await logIn('test-admin')
+  const viewer = await logIn('test-view')
+  const plan = { ...trip, title: 'Gig', busy: false, tentative: false }
+  await call('POST', 'proposals', { token: viewer, body: { ...plan, proposer: 'Ruth', email: 'ruth@example.com' } })
+  expect(await (await call('GET', 'calendar', { token: viewer })).text()).not.toContain('ruth@example.com')
+  const [proposal] = (await calendar(admin)).proposals
+  expect(proposal.email).toBe('ruth@example.com')
+
+  resend.mockClear()
+  const path = `proposals/${proposal.id}/approve`
+  await call('POST', path, { token: admin, body: { ...plan, startTime: '20:00' } })
+  await call('POST', path, { token: admin, body: plan })
+  expect(resend).toHaveBeenCalledTimes(1)
+  const email = JSON.parse(String(resend.mock.calls[0][1]?.body))
+  expect(email).toMatchObject({
+    from: "Dom's Calendar <calendar@example.com>",
+    to: ['ruth@example.com'],
+    subject: 'Dom accepted: Gig',
+  })
+  expect(email.text).toContain('When: Fri, Jan 8, 8pm to 10pm\nWhere: The Anchor\n\nSee')
+  expect(email.text).not.toContain('dom@example.com')
+  expect((await env.DB.prepare('SELECT email FROM proposals').all()).results).toEqual([{ email: null }])
+})
+
+it('sends no email on a decline, and forgets the address', async () => {
+  const admin = await logIn('test-admin')
+  await call('POST', 'proposals', { token: admin, body: { ...trip, proposer: 'Ruth', email: 'ruth@example.com' } })
+  resend.mockClear()
+  await call('POST', `proposals/${(await calendar(admin)).proposals[0].id}/decline`, { token: admin })
+  expect(resend).not.toHaveBeenCalled()
+  expect((await env.DB.prepare('SELECT email FROM proposals').all()).results).toEqual([{ email: null }])
+})
+
+it('sends no email when a friend leaves the address out', async () => {
+  const admin = await logIn('test-admin')
+  await call('POST', 'proposals', { token: admin, body: { ...trip, proposer: 'Ruth', email: '' } })
+  resend.mockClear()
+  const [proposal] = (await calendar(admin)).proposals
+  expect((await call('POST', `proposals/${proposal.id}/approve`, { token: admin, body: trip })).status).toBe(200)
+  expect(resend).not.toHaveBeenCalled()
+})
+
+it('refuses anything but one plain address', async () => {
+  const token = await logIn('test-view')
+  for (const email of ['ruth', 'a@b.co, c@d.co', 'Ruth <a@b.co>', 'a@b']) {
+    expect((await call('POST', 'proposals', { token, body: { ...trip, proposer: 'Ruth', email } })).status).toBe(400)
+  }
+})
+
+it('stores no address until a sender is set', async () => {
+  const admin = await logIn('test-admin')
+  const unset = { ...env, EMAIL_FROM: '' }
+  const body = { ...trip, proposer: 'Ruth', email: 'ruth@example.com' }
+  expect((await call('POST', 'proposals', { token: admin, body, env: unset })).status).toBe(200)
+  expect((await calendar(admin)).proposals[0].email).toBeNull()
+})
+
 it('limits wrong passwords per address, and good ones do not reset the count', async () => {
   const attempt = (password: string, ip: string) => call('POST', 'login', { body: { password }, ip })
   for (let i = 0; i < 10; i++) {

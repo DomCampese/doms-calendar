@@ -11,6 +11,7 @@ export default defineConfig({
           VIEW_PASSWORD: 'test-view',
           RESEND_API_KEY: 'test-key',
           NOTIFY_EMAIL: 'dom@example.com',
+          EMAIL_FROM: 'calendar@example.com',
           TEST_MIGRATIONS: await readD1Migrations('./migrations'),
         },
       },

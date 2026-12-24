@@ -9,7 +9,7 @@ admin password opens the same page with editing and a list of proposals.
 | Site (Vite, Preact) | GitHub Pages | `src/` |
 | API | Cloudflare Worker | `worker/` |
 | Data | Cloudflare D1 | `migrations/` |
-| Proposal emails | Resend | `worker/email.ts` |
+| Emails | Resend | `worker/email.ts` |
 
 The page at `/about/` explains the calendar and needs no password. The
 calendar's **Share** button sends its link.
@@ -31,8 +31,10 @@ signed out.
 - **Ten wrong passwords in 15 minutes block an address.** Each address can
   send ten proposals an hour.
 - **Resend's shared sender delivers only to the Resend account's own
-  address.** Any other `NOTIFY_EMAIL` needs a verified domain and a new `from`
-  in `worker/email.ts`.
+  address.** Proposal emails use it, so `NOTIFY_EMAIL` must be that address.
+- **Friends can leave an email address once the `EMAIL_FROM` secret is set.**
+  It is a sender on a domain verified in Resend. They get one email if the
+  proposal is accepted. The address is deleted when the proposal is answered.
 - **A failed email does not lose the proposal.** It stays in the admin list,
   and the Worker's logs record the failure.
 

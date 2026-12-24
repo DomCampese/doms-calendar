@@ -3,12 +3,13 @@ import {
   hideDetails,
   InvalidInput,
   readDetails,
+  readEmail,
   readEvent,
   readText,
   type Role,
 } from '../shared/events'
 import { createToken, requireRole, roleForPassword } from './auth'
-import { proposalEmail, sendEmail } from './email'
+import { acceptedEmail, canEmailFriends, proposalEmail, sendEmail } from './email'
 import { HttpError, readJson } from './http'
 import { takeHit } from './rateLimit'
 import * as store from './store'
@@ -53,9 +54,10 @@ const ROUTES: Route[] = [
     adminOnly: false,
     async handle({ env, role }) {
       const events = await store.listEvents(env.DB)
+      const emailsFriends = canEmailFriends(env)
       return role === 'admin'
-        ? { role, events, proposals: await store.listPending(env.DB) }
-        : { role, events: events.map(hideDetails), proposals: [] }
+        ? { role, emailsFriends, events, proposals: await store.listPending(env.DB) }
+        : { role, emailsFriends, events: events.map(hideDetails), proposals: [] }
     },
   },
   {
@@ -92,11 +94,12 @@ const ROUTES: Route[] = [
     async handle({ request, env, ctx }) {
       const body = await readBody(request)
       const proposer = readText(body, 'proposer', 'Your name', true)
+      const email = canEmailFriends(env) ? readEmail(body) : null
       const details = readDetails(body)
       await takeHit(request, env.DB, 'propose', PROPOSALS.limit, PROPOSALS.windowMinutes)
-      await store.addProposal(env.DB, proposer, details)
+      await store.addProposal(env.DB, proposer, email, details)
       const events = await store.listEvents(env.DB)
-      ctx.waitUntil(sendEmail(env, proposalEmail(proposer, details, events, env.SITE_URL)))
+      ctx.waitUntil(sendEmail(env, proposalEmail(env, proposer, details, events)))
       return {}
     },
   },
@@ -104,9 +107,11 @@ const ROUTES: Route[] = [
     method: 'POST',
     path: /^\/api\/proposals\/([\w-]+)\/approve$/,
     adminOnly: true,
-    async handle({ request, env, id }) {
+    async handle({ request, env, ctx, id }) {
       const event = readEvent(await readBody(request))
-      if (!(await store.approveProposal(env.DB, id, event))) throw alreadyAnswered()
+      const approved = await store.approveProposal(env.DB, id, event)
+      if (!approved) throw alreadyAnswered()
+      if (approved.email) ctx.waitUntil(sendEmail(env, acceptedEmail(env, approved.email, event)))
       return {}
     },
   },

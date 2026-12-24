@@ -101,11 +101,11 @@ export function App() {
   const firstDay = isoDate(month.year, month.month, 1)
   const inThisMonth = monthOf(today).month === month.month && monthOf(today).year === month.year
 
-  async function submit(form: Extract<Panel, { name: 'form' }>, event: EventInput, proposer: string) {
+  async function submit(form: Extract<Panel, { name: 'form' }>, event: EventInput, proposer: string, email: string) {
     if (form.proposal) await api.approve(form.proposal.id, event)
     else if (form.editingId) await api.saveEvent(form.editingId, event)
     else if (isAdmin) await api.addEvent(event)
-    else await api.propose(proposer, event)
+    else await api.propose(proposer, email, event)
     await refresh()
     setPanel(isAdmin ? null : { name: 'sent' })
   }
@@ -195,7 +195,7 @@ export function App() {
         </Dialog>
       )}
 
-      {panel?.name === 'form' && role && (
+      {panel?.name === 'form' && calendar && role && (
         <Dialog
           key={`form-${panel.editingId ?? panel.proposal?.id ?? 'new'}`}
           title={panel.proposal ? `Approve ${panel.proposal.proposer}'s plan` : panel.editingId ? 'Edit plan' : addLabel}
@@ -207,8 +207,9 @@ export function App() {
             start={panel.start}
             events={events}
             editingId={panel.editingId}
+            asksForEmail={!isAdmin && calendar.emailsFriends}
             submitLabel={panel.proposal ? 'Approve' : panel.editingId ? 'Save' : isAdmin ? 'Add' : 'Send to Dom'}
-            onSubmit={(event, proposer) => submit(panel, event, proposer)}
+            onSubmit={(event, proposer, email) => submit(panel, event, proposer, email)}
           />
         </Dialog>
       )}
@@ -297,6 +298,7 @@ function ProposalCard({ proposal, clashes, onApprove, onAnswered }: ProposalProp
     <article class="proposal">
       <h3>{proposal.title}</h3>
       <p>From {proposal.proposer}</p>
+      {proposal.email && <p>If you approve this, {proposal.email} gets an email.</p>}
       <EventCard event={{ ...proposal, tentative: false, busy: false }} />
       {clashes.length > 0 && (
         <div class="clash">

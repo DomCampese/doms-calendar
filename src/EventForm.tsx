@@ -20,8 +20,9 @@ interface Props {
   events: CalendarEvent[]
   /** The event being edited, which must not clash with itself. */
   editingId?: string
+  asksForEmail: boolean
   submitLabel: string
-  onSubmit(event: EventInput, proposer: string): Promise<void>
+  onSubmit(event: EventInput, proposer: string, email: string): Promise<void>
 }
 
 export const blankEvent = (date: string): EventInput => ({
@@ -38,9 +39,10 @@ export const blankEvent = (date: string): EventInput => ({
   busy: false,
 })
 
-export function EventForm({ role, start, events, editingId, submitLabel, onSubmit }: Props) {
+export function EventForm({ role, start, events, editingId, asksForEmail, submitLabel, onSubmit }: Props) {
   const [event, setEvent] = useState(start)
   const [proposer, setProposer] = useState(localStorage.getItem(PROPOSER_KEY) ?? '')
+  const [email, setEmail] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const isAdmin = role === 'admin'
@@ -65,7 +67,7 @@ export function EventForm({ role, start, events, editingId, submitLabel, onSubmi
     setError('')
     if (!isAdmin) localStorage.setItem(PROPOSER_KEY, proposer)
     try {
-      await onSubmit(final, proposer)
+      await onSubmit(final, proposer, email)
     } catch (problem) {
       setError((problem as Error).message)
       setSaving(false)
@@ -171,6 +173,13 @@ export function EventForm({ role, start, events, editingId, submitLabel, onSubmi
             </span>
           </label>
         </>
+      )}
+      {asksForEmail && (
+        <label>
+          Your email (optional)
+          <input id="email" type="email" maxLength={LIMITS.email} autocomplete="email" aria-describedby="email-use" value={email} onInput={(e) => setEmail(e.currentTarget.value)} />
+          <small id="email-use">You'll get one email if Dom accepts. Only Dom can see your address, and the calendar deletes it once Dom answers.</small>
+        </label>
       )}
       <div class="submit">
         {error && <p class="error" role="alert">{error}</p>}
