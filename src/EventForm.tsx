@@ -148,17 +148,19 @@ export function EventForm({ role, start, events, editingId, submitLabel, onSubmi
           </ul>
         </div>
       )}
-      <label>
-        With
-        <input id="people" maxLength={LIMITS.people} value={event.people} onInput={(e) => change({ people: e.currentTarget.value })} />
-      </label>
-      <label>
-        Where
-        <input id="place" maxLength={LIMITS.place} value={event.place} onInput={(e) => change({ place: e.currentTarget.value })} />
-      </label>
+      <div class="pair">
+        <label>
+          With
+          <input id="people" maxLength={LIMITS.people} value={event.people} onInput={(e) => change({ people: e.currentTarget.value })} />
+        </label>
+        <label>
+          Where
+          <input id="place" maxLength={LIMITS.place} value={event.place} onInput={(e) => change({ place: e.currentTarget.value })} />
+        </label>
+      </div>
       <label>
         Notes
-        <textarea id="notes" rows={3} maxLength={LIMITS.notes} value={event.notes} onInput={(e) => change({ notes: e.currentTarget.value })} />
+        <textarea id="notes" rows={2} maxLength={LIMITS.notes} value={event.notes} onInput={(e) => change({ notes: e.currentTarget.value })} />
       </label>
       {isAdmin && (
         <>
@@ -175,8 +177,10 @@ export function EventForm({ role, start, events, editingId, submitLabel, onSubmi
           </label>
         </>
       )}
-      {error && <p class="error" role="alert">{error}</p>}
-      <button type="submit" class="primary" disabled={saving}>{saving ? 'Saving…' : submitLabel}</button>
+      <div class="submit">
+        {error && <p class="error" role="alert">{error}</p>}
+        <button type="submit" class="primary" disabled={saving}>{saving ? 'Saving…' : submitLabel}</button>
+      </div>
     </form>
   )
 }
