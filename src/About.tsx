@@ -51,6 +51,7 @@ export function About({ month }: { month: number }) {
             </li>
             <li>
               <h3>Wait for a yes</h3>
+              <p>Plans are generally accepted first come, first served, so suggest yours early.</p>
               <p>Dom gets an email. Once it's approved, your plan shows up on the calendar. If it doesn't appear, ask Dom, because the calendar can't message you back.</p>
             </li>
           </ol>
