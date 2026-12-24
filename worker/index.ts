@@ -1,0 +1,162 @@
+import {
+  asFields,
+  hideDetails,
+  InvalidInput,
+  readDetails,
+  readEvent,
+  readText,
+  type Role,
+} from '../shared/events'
+import { createToken, requireRole, roleForPassword } from './auth'
+import { proposalEmail, sendEmail } from './email'
+import { HttpError, readJson } from './http'
+import { takeHit } from './rateLimit'
+import * as store from './store'
+
+interface Call {
+  request: Request
+  env: Env
+  ctx: ExecutionContext
+  role: Role
+  id: string
+}
+
+interface Route {
+  method: string
+  path: RegExp
+  adminOnly: boolean
+  handle(call: Call): Promise<unknown>
+}
+
+const WRONG_PASSWORDS = { limit: 10, windowMinutes: 15 }
+const PROPOSALS = { limit: 10, windowMinutes: 60 }
+
+const alreadyAnswered = () => new HttpError(409, 'That proposal was already answered.')
+
+const readBody = async (request: Request) => asFields(await readJson(request))
+
+async function logIn(request: Request, env: Env) {
+  const { password } = await readBody(request)
+  if (typeof password !== 'string') throw new InvalidInput('Enter the password.')
+  const { limit, windowMinutes } = WRONG_PASSWORDS
+  const undoHit = await takeHit(request, env.DB, 'login', limit, windowMinutes)
+  const role = await roleForPassword(env, password)
+  if (!role) throw new HttpError(401, 'That is not the password.')
+  await undoHit()
+  return { role, token: await createToken(env, role) }
+}
+
+const ROUTES: Route[] = [
+  {
+    method: 'GET',
+    path: /^\/api\/calendar$/,
+    adminOnly: false,
+    async handle({ env, role }) {
+      const events = await store.listEvents(env.DB)
+      return role === 'admin'
+        ? { role, events, proposals: await store.listPending(env.DB) }
+        : { role, events: events.map(hideDetails), proposals: [] }
+    },
+  },
+  {
+    method: 'POST',
+    path: /^\/api\/events$/,
+    adminOnly: true,
+    async handle({ request, env }) {
+      return store.addEvent(env.DB, readEvent(await readBody(request)))
+    },
+  },
+  {
+    method: 'PUT',
+    path: /^\/api\/events\/([\w-]+)$/,
+    adminOnly: true,
+    async handle({ request, env, id }) {
+      const found = await store.updateEvent(env.DB, id, readEvent(await readBody(request)))
+      if (!found) throw new HttpError(404, 'That event was deleted.')
+      return {}
+    },
+  },
+  {
+    method: 'DELETE',
+    path: /^\/api\/events\/([\w-]+)$/,
+    adminOnly: true,
+    async handle({ env, id }) {
+      await store.deleteEvent(env.DB, id)
+      return {}
+    },
+  },
+  {
+    method: 'POST',
+    path: /^\/api\/proposals$/,
+    adminOnly: false,
+    async handle({ request, env, ctx }) {
+      const body = await readBody(request)
+      const proposer = readText(body, 'proposer', 'Your name', true)
+      const details = readDetails(body)
+      await takeHit(request, env.DB, 'propose', PROPOSALS.limit, PROPOSALS.windowMinutes)
+      await store.addProposal(env.DB, proposer, details)
+      const events = await store.listEvents(env.DB)
+      ctx.waitUntil(sendEmail(env, proposalEmail(proposer, details, events, env.SITE_URL)))
+      return {}
+    },
+  },
+  {
+    method: 'POST',
+    path: /^\/api\/proposals\/([\w-]+)\/approve$/,
+    adminOnly: true,
+    async handle({ request, env, id }) {
+      const event = readEvent(await readBody(request))
+      if (!(await store.approveProposal(env.DB, id, event))) throw alreadyAnswered()
+      return {}
+    },
+  },
+  {
+    method: 'POST',
+    path: /^\/api\/proposals\/([\w-]+)\/decline$/,
+    adminOnly: true,
+    async handle({ env, id }) {
+      if (!(await store.declineProposal(env.DB, id))) throw alreadyAnswered()
+      return {}
+    },
+  },
+]
+
+async function answer(request: Request, env: Env, ctx: ExecutionContext) {
+  const { pathname } = new URL(request.url)
+  if (request.method === 'POST' && pathname === '/api/login') return logIn(request, env)
+  for (const route of ROUTES) {
+    const match = route.method === request.method && route.path.exec(pathname)
+    if (!match) continue
+    const role = await requireRole(request, env)
+    if (route.adminOnly && role !== 'admin') throw new HttpError(403, 'Only Dom can do that.')
+    return route.handle({ request, env, ctx, role, id: match[1] ?? '' })
+  }
+  throw new HttpError(404, 'Not found.')
+}
+
+function errorResponse(error: unknown, headers: HeadersInit) {
+  if (error instanceof InvalidInput) return Response.json({ error: error.message }, { status: 400, headers })
+  if (error instanceof HttpError) {
+    return Response.json({ error: error.message }, { status: error.status, headers })
+  }
+  console.error(JSON.stringify({ message: 'request failed', error: String(error) }))
+  return Response.json({ error: 'Something broke. Try again.' }, { status: 500, headers })
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const headers = {
+      'Access-Control-Allow-Origin': env.SITE_ORIGIN,
+      'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE',
+      'Access-Control-Max-Age': '86400',
+      'Cache-Control': 'no-store',
+    }
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
+    try {
+      return Response.json(await answer(request, env, ctx), { headers })
+    } catch (error) {
+      return errorResponse(error, headers)
+    }
+  },
+} satisfies ExportedHandler<Env>

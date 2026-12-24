@@ -1,0 +1,26 @@
+{
+  "name": "doms-calendar",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:api": "wrangler d1 migrations apply doms-calendar --local && wrangler dev",
+    "build": "vite build",
+    "types": "wrangler types worker/worker-env.d.ts --env-file .dev.vars.example",
+    "check": "npm run types && tsc --noEmit -p tsconfig.json && tsc --noEmit -p worker/tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/karla": "^5.3.1",
+    "@fontsource/bowlby-one": "^5.3.1",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@preact/preset-vite": "^2.10.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

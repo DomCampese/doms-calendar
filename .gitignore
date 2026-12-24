@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.env
+wrangler.deploy.jsonc
+worker-secrets.json
+wrangler-output.ndjson
+worker/worker-env.d.ts

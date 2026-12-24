@@ -1,0 +1,182 @@
+import { useState } from 'preact/hooks'
+import { addDays } from '../shared/dates'
+import {
+  describeWhen,
+  KINDS,
+  LIMITS,
+  overlaps,
+  type CalendarEvent,
+  type EventInput,
+  type Role,
+} from '../shared/events'
+import { DEFAULT_KIND, KIND_LABELS } from './kinds'
+
+const PROPOSER_KEY = 'doms-calendar-name'
+
+interface Props {
+  role: Role
+  start: EventInput
+  events: CalendarEvent[]
+  /** The event being edited, which must not clash with itself. */
+  editingId?: string
+  submitLabel: string
+  onSubmit(event: EventInput, proposer: string): Promise<void>
+}
+
+export const blankEvent = (date: string): EventInput => ({
+  title: '',
+  kind: DEFAULT_KIND,
+  startDate: date,
+  endDate: date,
+  startTime: '19:00',
+  endTime: '22:00',
+  people: '',
+  place: '',
+  notes: '',
+  tentative: false,
+  busy: false,
+})
+
+// 9pm to 1am with one date means it ends the next morning.
+function rollPastMidnight(event: EventInput): EventInput {
+  const endsNextDay =
+    event.startDate === event.endDate &&
+    event.startTime !== null &&
+    event.endTime !== null &&
+    event.endTime <= event.startTime
+  return endsNextDay ? { ...event, endDate: addDays(event.endDate, 1) } : event
+}
+
+export function EventForm({ role, start, events, editingId, submitLabel, onSubmit }: Props) {
+  const [event, setEvent] = useState(start)
+  const [proposer, setProposer] = useState(localStorage.getItem(PROPOSER_KEY) ?? '')
+  const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
+  const isAdmin = role === 'admin'
+  const change = (fields: Partial<EventInput>) => setEvent((old) => ({ ...old, ...fields }))
+  const allDay = event.startTime === null
+  const final = rollPastMidnight(event)
+  const datesReady = final.startDate !== '' && final.endDate >= final.startDate
+  const clashes = datesReady
+    ? events.filter((other) => other.id !== editingId && overlaps(other, final))
+    : []
+
+  async function submit(e: SubmitEvent) {
+    e.preventDefault()
+    setSaving(true)
+    setError('')
+    if (!isAdmin) localStorage.setItem(PROPOSER_KEY, proposer)
+    try {
+      await onSubmit(final, proposer)
+    } catch (problem) {
+      setError((problem as Error).message)
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form class="event-form" onSubmit={submit}>
+      {!isAdmin && (
+        <label>
+          Your name
+          <input id="proposer" required maxLength={LIMITS.proposer} autocomplete="name" value={proposer} onInput={(e) => setProposer(e.currentTarget.value)} />
+        </label>
+      )}
+      <label>
+        What
+        <input id="title" required maxLength={LIMITS.title} value={event.title} onInput={(e) => change({ title: e.currentTarget.value })} />
+      </label>
+      <fieldset class="kinds">
+        <legend>Type</legend>
+        {KINDS.map((kind) => (
+          <label key={kind} class={`chip kind-${kind}`}>
+            <input type="radio" name="kind" checked={event.kind === kind} onChange={() => change({ kind })} />
+            <span>{KIND_LABELS[kind]}</span>
+          </label>
+        ))}
+      </fieldset>
+      <label class="switch">
+        <input
+          id="all-day"
+          type="checkbox"
+          checked={allDay}
+          onChange={() => change(allDay ? { startTime: '19:00', endTime: '22:00' } : { startTime: null, endTime: null })}
+        />
+        All day
+      </label>
+      <div class="pair">
+        <label>
+          Starts
+          <input
+            id="start-date"
+            type="date"
+            required
+            value={event.startDate}
+            onInput={(e) => {
+              const startDate = e.currentTarget.value
+              change({ startDate, endDate: event.endDate < startDate || event.endDate === event.startDate ? startDate : event.endDate })
+            }}
+          />
+        </label>
+        <label>
+          Ends
+          <input id="end-date" type="date" required min={event.startDate} value={event.endDate} onInput={(e) => change({ endDate: e.currentTarget.value })} />
+        </label>
+      </div>
+      {!allDay && (
+        <div class="pair">
+          <label>
+            From
+            <input id="start-time" type="time" required value={event.startTime ?? ''} onInput={(e) => change({ startTime: e.currentTarget.value })} />
+          </label>
+          <label>
+            Until
+            <input id="end-time" type="time" required value={event.endTime ?? ''} onInput={(e) => change({ endTime: e.currentTarget.value })} />
+          </label>
+        </div>
+      )}
+      {clashes.length > 0 && (
+        <div class="clash" role="status">
+          <strong>{isAdmin ? 'This overlaps' : 'Dom already has plans then'}</strong>
+          <ul>
+            {clashes.map((other) => (
+              <li key={other.id}>
+                {other.kind === 'busy' ? 'Dom is busy' : other.title}, {describeWhen(other)}
+                {other.tentative && ' (maybe)'}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <label>
+        With
+        <input id="people" maxLength={LIMITS.people} value={event.people} onInput={(e) => change({ people: e.currentTarget.value })} />
+      </label>
+      <label>
+        Where
+        <input id="place" maxLength={LIMITS.place} value={event.place} onInput={(e) => change({ place: e.currentTarget.value })} />
+      </label>
+      <label>
+        Notes
+        <textarea id="notes" rows={3} maxLength={LIMITS.notes} value={event.notes} onInput={(e) => change({ notes: e.currentTarget.value })} />
+      </label>
+      {isAdmin && (
+        <>
+          <label class="switch">
+            <input id="tentative" type="checkbox" checked={event.tentative} onChange={(e) => change({ tentative: e.currentTarget.checked })} />
+            Not confirmed yet
+          </label>
+          <label class="switch">
+            <input id="busy" type="checkbox" checked={event.busy} onChange={(e) => change({ busy: e.currentTarget.checked })} />
+            <span>
+              Show as busy
+              <small>Friends see when, and nothing else.</small>
+            </span>
+          </label>
+        </>
+      )}
+      {error && <p class="error" role="alert">{error}</p>}
+      <button type="submit" class="primary" disabled={saving}>{saving ? 'Saving…' : submitLabel}</button>
+    </form>
+  )
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "doms-calendar",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "vars": {
+    "SITE_ORIGIN": "https://domcampese.github.io",
+    "SITE_URL": "https://domcampese.github.io/doms-calendar/"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "doms-calendar",
+      // scripts/prepare-deploy.mjs replaces this with the real id.
+      "database_id": "local",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true }
+  }
+}
