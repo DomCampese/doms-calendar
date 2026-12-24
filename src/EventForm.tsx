@@ -13,6 +13,7 @@ import { movedEndDate, rollPastMidnight } from './formDates'
 import { DEFAULT_KIND, KIND_LABELS } from './kinds'
 
 const PROPOSER_KEY = 'doms-calendar-name'
+const EMAIL_KEY = 'doms-calendar-email'
 
 interface Props {
   role: Role
@@ -42,7 +43,7 @@ export const blankEvent = (date: string): EventInput => ({
 export function EventForm({ role, start, events, editingId, asksForEmail, submitLabel, onSubmit }: Props) {
   const [event, setEvent] = useState(start)
   const [proposer, setProposer] = useState(localStorage.getItem(PROPOSER_KEY) ?? '')
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(localStorage.getItem(EMAIL_KEY) ?? '')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const isAdmin = role === 'admin'
@@ -66,8 +67,9 @@ export function EventForm({ role, start, events, editingId, asksForEmail, submit
     setSaving(true)
     setError('')
     if (!isAdmin) localStorage.setItem(PROPOSER_KEY, proposer)
+    if (asksForEmail) localStorage.setItem(EMAIL_KEY, email)
     try {
-      await onSubmit(final, proposer, email)
+      await onSubmit(final, proposer, asksForEmail ? email : '')
     } catch (problem) {
       setError((problem as Error).message)
       setSaving(false)
@@ -178,7 +180,7 @@ export function EventForm({ role, start, events, editingId, asksForEmail, submit
         <label>
           Email me Dom's answer (optional)
           <input id="email" type="email" maxLength={LIMITS.email} autocomplete="email" aria-describedby="email-use" value={email} onInput={(e) => setEmail(e.currentTarget.value)} />
-          <small id="email-use">Leave your address and you'll get an email when Dom accepts or declines this plan. Only Dom can see it, and it's deleted after that.</small>
+          <small id="email-use">You'll get an email when Dom accepts or declines this plan.</small>
         </label>
       )}
       <div class="submit">
