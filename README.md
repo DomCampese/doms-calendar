@@ -1,6 +1,6 @@
 # Dom's Calendar
 
-A shared calendar at <https://domcampese.github.io/doms-calendar/>. Friends
+A shared calendar at <https://calendar.domcampese.com/>. Friends
 sign in with the viewing password, see what is planned and suggest plans. The
 admin password opens the same page with editing and a list of proposals.
 
