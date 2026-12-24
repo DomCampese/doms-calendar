@@ -135,7 +135,7 @@ it('keeps a proposal when the email fails, and declines it', async () => {
   const admin = await logIn('test-admin')
   expect((await call('POST', 'proposals', { token: admin, body: { ...trip, proposer: 'Ruth' } })).status).toBe(200)
   const [proposal] = (await calendar(admin)).proposals
-  expect((await call('POST', `proposals/${proposal.id}/decline`, { token: admin })).status).toBe(200)
+  expect((await call('POST', `proposals/${proposal.id}/decline`, { token: admin, body: { reason: '' } })).status).toBe(200)
   const after = await calendar(admin)
   expect([after.events, after.proposals]).toEqual([[], []])
 })
@@ -165,12 +165,19 @@ it('emails the friend once when their plan is accepted, and forgets the address'
   expect((await env.DB.prepare('SELECT email FROM proposals').all()).results).toEqual([{ email: null }])
 })
 
-it('sends no email on a decline, and forgets the address', async () => {
+it('emails the friend the reason for a decline, and forgets the address', async () => {
   const admin = await logIn('test-admin')
   await call('POST', 'proposals', { token: admin, body: { ...trip, proposer: 'Ruth', email: 'ruth@example.com' } })
   resend.mockClear()
-  await call('POST', `proposals/${(await calendar(admin)).proposals[0].id}/decline`, { token: admin })
-  expect(resend).not.toHaveBeenCalled()
+  await call('POST', `proposals/${(await calendar(admin)).proposals[0].id}/decline`, {
+    token: admin,
+    body: { reason: 'Out of town' },
+  })
+  expect(resend).toHaveBeenCalledTimes(1)
+  const email = JSON.parse(String(resend.mock.calls[0][1]?.body))
+  expect(email).toMatchObject({ to: ['ruth@example.com'], subject: 'Dom declined: Surprise party' })
+  expect(email.text).toContain('Reason: Out of town')
+  expect(email.text).not.toContain('dom@example.com')
   expect((await env.DB.prepare('SELECT email FROM proposals').all()).results).toEqual([{ email: null }])
 })
 

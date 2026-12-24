@@ -85,16 +85,18 @@ export async function updateEvent(db: D1Database, id: string, event: EventInput)
 export const deleteEvent = (db: D1Database, id: string) =>
   db.prepare('DELETE FROM events WHERE id = ?').bind(id).run()
 
+const proposalFrom = (row: ProposalRow): Proposal => ({
+  ...detailsFrom(row),
+  proposer: row.proposer,
+  email: row.email,
+  createdAt: row.created_at,
+})
+
 export async function listPending(db: D1Database): Promise<Proposal[]> {
   const { results } = await db
     .prepare(`SELECT * FROM proposals WHERE state = 'pending' ORDER BY created_at`)
     .all<ProposalRow>()
-  return results.map((row) => ({
-    ...detailsFrom(row),
-    proposer: row.proposer,
-    email: row.email,
-    createdAt: row.created_at,
-  }))
+  return results.map(proposalFrom)
 }
 
 export const addProposal = (
@@ -130,10 +132,13 @@ export async function approveProposal(db: D1Database, id: string, event: EventIn
   return added.meta.changes > 0 ? { email: asked.results[0].email } : null
 }
 
+/** Returns null if the proposal was already answered. Deletes the email address, like approveProposal. */
 export async function declineProposal(db: D1Database, id: string) {
-  const { meta } = await db
-    .prepare(`UPDATE proposals SET state = 'declined', email = NULL WHERE id = ? AND state = 'pending'`)
-    .bind(id)
-    .run()
-  return meta.changes > 0
+  const [asked, declined] = await db.batch<ProposalRow>([
+    db.prepare('SELECT * FROM proposals WHERE id = ?').bind(id),
+    db
+      .prepare(`UPDATE proposals SET state = 'declined', email = NULL WHERE id = ? AND state = 'pending'`)
+      .bind(id),
+  ])
+  return declined.meta.changes > 0 ? proposalFrom(asked.results[0]) : null
 }

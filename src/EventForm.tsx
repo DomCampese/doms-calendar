@@ -176,9 +176,9 @@ export function EventForm({ role, start, events, editingId, asksForEmail, submit
       )}
       {asksForEmail && (
         <label>
-          Your email (optional)
+          Email me Dom's answer (optional)
           <input id="email" type="email" maxLength={LIMITS.email} autocomplete="email" aria-describedby="email-use" value={email} onInput={(e) => setEmail(e.currentTarget.value)} />
-          <small id="email-use">You'll get one email if Dom accepts. Only Dom can see your address, and the calendar deletes it once Dom answers.</small>
+          <small id="email-use">Leave your address and you'll get an email when Dom accepts or declines this plan. Only Dom can see it, and it's deleted after that.</small>
         </label>
       )}
       <div class="submit">
