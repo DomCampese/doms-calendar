@@ -47,9 +47,6 @@ const spanStart = (e: When) => `${e.startDate}T${e.startTime ?? '00:00'}`
 const spanEnd = (e: When) =>
   e.endTime ? `${e.endDate}T${e.endTime}` : `${addDays(e.endDate, 1)}T00:00`
 
-export const overlaps = (a: When, b: When) =>
-  spanStart(a) < spanEnd(b) && spanStart(b) < spanEnd(a)
-
 export const byStart = (a: When, b: When) =>
   spanStart(a) < spanStart(b) ? -1 : spanStart(a) > spanStart(b) ? 1 : 0
 
@@ -60,6 +57,12 @@ export const lastShownDate = (e: When) =>
   e.endTime && e.endTime <= LATE_NIGHT_END && e.endDate > e.startDate
     ? addDays(e.endDate, -1)
     : e.endDate
+
+/** A late night does not clash with an all-day plan on the morning it ends. */
+export const overlaps = (a: When, b: When) =>
+  a.startTime && b.startTime
+    ? spanStart(a) < spanEnd(b) && spanStart(b) < spanEnd(a)
+    : a.startDate <= lastShownDate(b) && b.startDate <= lastShownDate(a)
 
 export const hideDetails = (event: CalendarEvent): CalendarEvent =>
   event.busy
@@ -115,7 +118,10 @@ export function readDetails(input: Fields): EventDetails {
   }
   if (!KINDS.includes(kind as Kind)) throw new InvalidInput('Pick a type of plan.')
   const when = { startDate, endDate, startTime, endTime } as When
-  if (spanEnd(when) <= spanStart(when)) throw new InvalidInput('It ends before it starts.')
+  if (startTime !== null && spanEnd(when) === spanStart(when)) {
+    throw new InvalidInput('It starts and ends at the same time.')
+  }
+  if (spanEnd(when) < spanStart(when)) throw new InvalidInput('It ends before it starts.')
   return {
     ...when,
     kind: kind as Kind,
