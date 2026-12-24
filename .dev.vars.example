@@ -1,4 +1,4 @@
 ADMIN_PASSWORD="local-admin"
-VIEW_PASSWORD="doom"
+VIEW_PASSWORD="local-view"
 RESEND_API_KEY=""
 NOTIFY_EMAIL=""
