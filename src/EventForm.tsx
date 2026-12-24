@@ -1,5 +1,5 @@
-import { useState } from 'preact/hooks'
-import { addDays } from '../shared/dates'
+import { useRef, useState } from 'preact/hooks'
+import { isDate } from '../shared/dates'
 import {
   describeWhen,
   KINDS,
@@ -9,6 +9,7 @@ import {
   type EventInput,
   type Role,
 } from '../shared/events'
+import { movedEndDate, rollPastMidnight } from './formDates'
 import { DEFAULT_KIND, KIND_LABELS } from './kinds'
 
 const PROPOSER_KEY = 'doms-calendar-name'
@@ -37,16 +38,6 @@ export const blankEvent = (date: string): EventInput => ({
   busy: false,
 })
 
-// 9pm to 1am with one date means it ends the next morning.
-function rollPastMidnight(event: EventInput): EventInput {
-  const endsNextDay =
-    event.startDate === event.endDate &&
-    event.startTime !== null &&
-    event.endTime !== null &&
-    event.endTime <= event.startTime
-  return endsNextDay ? { ...event, endDate: addDays(event.endDate, 1) } : event
-}
-
 export function EventForm({ role, start, events, editingId, submitLabel, onSubmit }: Props) {
   const [event, setEvent] = useState(start)
   const [proposer, setProposer] = useState(localStorage.getItem(PROPOSER_KEY) ?? '')
@@ -54,9 +45,16 @@ export function EventForm({ role, start, events, editingId, submitLabel, onSubmi
   const [saving, setSaving] = useState(false)
   const isAdmin = role === 'admin'
   const change = (fields: Partial<EventInput>) => setEvent((old) => ({ ...old, ...fields }))
+  // The start field is empty while a date is being retyped, so the length is measured from the last full date.
+  const lastStart = useRef(start.startDate)
+  function changeStart(startDate: string) {
+    if (!isDate(startDate)) return change({ startDate })
+    change({ startDate, endDate: movedEndDate(event.endDate, lastStart.current, startDate) })
+    lastStart.current = startDate
+  }
   const allDay = event.startTime === null
   const final = rollPastMidnight(event)
-  const datesReady = final.startDate !== '' && final.endDate >= final.startDate
+  const datesReady = isDate(final.startDate) && isDate(final.endDate) && final.endDate >= final.startDate
   const clashes = datesReady
     ? events.filter((other) => other.id !== editingId && overlaps(other, final))
     : []
@@ -112,10 +110,7 @@ export function EventForm({ role, start, events, editingId, submitLabel, onSubmi
             type="date"
             required
             value={event.startDate}
-            onInput={(e) => {
-              const startDate = e.currentTarget.value
-              change({ startDate, endDate: event.endDate < startDate || event.endDate === event.startDate ? startDate : event.endDate })
-            }}
+            onInput={(e) => changeStart(e.currentTarget.value)}
           />
         </label>
         <label>

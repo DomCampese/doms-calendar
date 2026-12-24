@@ -26,7 +26,8 @@ signed out.
   type, people, place and notes before answering a friend (`hideDetails`).
 - **Dates and times have no time zone.** They are the local time where the
   event happens.
-- **An event that ends by 6am is drawn on the evening before.**
+- **An event that ends by 6am is drawn on the evening before.** It does not
+  count as overlapping an all-day plan on the morning it ends.
 - **Ten wrong passwords in 15 minutes block an address.** Each address can
   send ten proposals an hour.
 - **Resend's shared sender delivers only to the Resend account's own
