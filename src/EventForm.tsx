@@ -178,9 +178,9 @@ export function EventForm({ role, start, events, editingId, asksForEmail, submit
       )}
       {asksForEmail && (
         <label>
-          Email me Dom's answer (optional)
-          <input id="email" type="email" maxLength={LIMITS.email} autocomplete="email" aria-describedby="email-use" value={email} onInput={(e) => setEmail(e.currentTarget.value)} />
-          <small id="email-use">You'll get an email when Dom accepts or declines this plan.</small>
+          Your email address (optional)
+          <input id="email" type="email" placeholder="you@example.com" maxLength={LIMITS.email} autocomplete="email" aria-describedby="email-use" value={email} onInput={(e) => setEmail(e.currentTarget.value)} />
+          <small id="email-use">Type your email here and you'll get an email later, when Dom accepts or declines this plan.</small>
         </label>
       )}
       <div class="submit">

@@ -122,6 +122,11 @@ button:disabled {
   --fill: #c93620;
   --on-fill: #fff;
 }
+.kind-hangout {
+  --fill: #8cc4ee;
+  --on-fill: #131c46;
+}
+
 .kind-family {
   --fill: #1c7348;
   --on-fill: #fff;
