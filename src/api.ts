@@ -1,4 +1,4 @@
-import type { CalendarEvent, EventInput, Proposal, Role, SentEmail } from '../shared/events'
+import type { CalendarEvent, EventInput, Proposal, Role } from '../shared/events'
 
 const API_URL: string = import.meta.env.VITE_API_URL ?? ''
 const SESSION_KEY = 'doms-calendar-session'
@@ -48,7 +48,6 @@ export async function logIn(password: string) {
 }
 
 export const loadCalendar = () => call<Calendar>('GET', 'calendar')
-export const loadEmails = () => call<SentEmail[]>('GET', 'emails')
 export const addEvent = (event: EventInput) => call('POST', 'events', event)
 export const saveEvent = (id: string, event: EventInput) => call('PUT', `events/${id}`, event)
 export const deleteEvent = (id: string) => call('DELETE', `events/${id}`)

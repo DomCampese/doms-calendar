@@ -188,6 +188,7 @@ button:disabled {
 }
 
 .top .plain {
+  color: inherit;
   border-color: transparent;
   text-decoration: underline;
   text-underline-offset: 3px;

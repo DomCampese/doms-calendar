@@ -88,12 +88,6 @@ const ROUTES: Route[] = [
     },
   },
   {
-    method: 'GET',
-    path: /^\/api\/emails$/,
-    adminOnly: true,
-    handle: ({ env }) => store.listSentEmails(env.DB),
-  },
-  {
     method: 'POST',
     path: /^\/api\/proposals$/,
     adminOnly: false,
@@ -117,7 +111,7 @@ const ROUTES: Route[] = [
       const event = readEvent(await readBody(request))
       const approved = await store.approveProposal(env.DB, id, event)
       if (!approved) throw alreadyAnswered()
-      if (approved.email) ctx.waitUntil(sendEmail(env, acceptedEmail(env, approved.email, approved.proposer, event)))
+      if (approved.email) ctx.waitUntil(sendEmail(env, acceptedEmail(env, approved.email, event)))
       return {}
     },
   },

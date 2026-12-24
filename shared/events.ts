@@ -42,18 +42,6 @@ export interface Proposal extends EventDetails {
 
 export type Role = 'admin' | 'viewer'
 
-/** One email the calendar tried to send, for the admin's list. */
-export interface SentEmail {
-  id: string
-  sentAt: string
-  /** A name, never an address. */
-  recipient: string
-  subject: string
-  text: string
-  /** Null if Resend took the email. */
-  error: string | null
-}
-
 export const LIMITS = { title: 120, people: 200, place: 200, notes: 2000, proposer: 60, email: 254, reason: 500 }
 const MAX_DAYS = 366
 
