@@ -127,7 +127,10 @@ export function App() {
           </button>
         )}
         {isAdmin && (
-          <button type="button" class="plain" onClick={() => setPanel({ name: 'emails' })}>Emails</button>
+          <>
+            <button type="button" class="plain" onClick={() => setPanel({ name: 'emails' })}>Emails</button>
+            <a class="button plain" href="https://resend.com/emails" target="_blank" rel="noreferrer">Resend</a>
+          </>
         )}
         <ShareButton />
         <button type="button" class="plain" onClick={signOut}>Sign out</button>
