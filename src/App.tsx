@@ -17,6 +17,7 @@ import { KIND_LABELS, LEGEND } from './kinds'
 import { Login } from './Login'
 import { MonthGrid } from './MonthGrid'
 import { PosterArt, POSTERS } from './posters'
+import { ShareButton } from './ShareButton'
 
 type Panel =
   | { name: 'day'; date: string }
@@ -122,6 +123,7 @@ export function App() {
             {proposals.length === 1 ? '1 proposal' : `${proposals.length} proposals`}
           </button>
         )}
+        <ShareButton />
         <button type="button" class="plain" onClick={signOut}>Sign out</button>
         <button type="button" class="primary" disabled={!calendar} onClick={() => openForm(inThisMonth || view === 'list' ? today : firstDay)}>{addLabel}</button>
       </header>
