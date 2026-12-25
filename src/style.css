@@ -198,7 +198,19 @@ button:disabled {
 }
 
 .top h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
   margin-right: auto;
+}
+
+.admin-tag {
+  padding: 5px 8px;
+  font-size: 0.8em;
+  border-radius: 4px;
+  background: var(--ground-text);
+  color: var(--ground);
 }
 
 .top .plain {
