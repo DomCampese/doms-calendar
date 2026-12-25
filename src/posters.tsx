@@ -1,4 +1,5 @@
 import type { ComponentChildren } from 'preact'
+import { useLayoutEffect } from 'preact/hooks'
 
 interface Poster {
   ground: string
@@ -225,6 +226,11 @@ export const POSTERS: Poster[] = [
     ),
   },
 ]
+
+/** The Home Screen app's strip above the page takes this colour. */
+export function usePageGround(ground: string) {
+  useLayoutEffect(() => document.documentElement.style.setProperty('--page-ground', ground), [ground])
+}
 
 export const PosterArt = ({ month }: { month: number }) => (
   <svg class="poster-art" viewBox="0 0 1200 360" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">

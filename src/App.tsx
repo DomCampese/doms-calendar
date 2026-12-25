@@ -17,7 +17,7 @@ import { blankEvent, EventForm } from './EventForm'
 import { KIND_LABELS, LEGEND } from './kinds'
 import { Login } from './Login'
 import { MonthGrid } from './MonthGrid'
-import { PosterArt, POSTERS } from './posters'
+import { PosterArt, POSTERS, usePageGround } from './posters'
 import { ShareButton } from './ShareButton'
 
 type Panel =
@@ -90,6 +90,7 @@ export function App() {
     }
   }, [role])
 
+  usePageGround(POSTERS[(signedIn ? month : monthOf(today)).month - 1].ground)
   if (!signedIn) return <Login month={monthOf(today).month} onDone={() => setSignedIn(true)} />
 
   const poster = POSTERS[month.month - 1]
