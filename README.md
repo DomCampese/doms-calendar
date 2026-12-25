@@ -13,7 +13,7 @@ admin password opens the same page with editing and a list of proposals.
 
 The page at `/about/` explains the calendar and needs no password. The
 calendar's **Share** button sends its link. **Share** on a plan sends a link that
-opens that plan after the password.
+opens that plan after the password. Private plans don't have it.
 
 `shared/` holds the date, overlap and validation rules both sides use.
 
