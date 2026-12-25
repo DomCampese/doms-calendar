@@ -115,7 +115,7 @@ export function App() {
   return (
     <div class="page" data-view={view} style={{ '--ground': poster.ground, '--ground-text': poster.text }}>
       <header class="top">
-        <h1>Dom's Calendar</h1>
+        <h1>Dom's Calendar {isAdmin && <span class="admin-tag">Admin</span>}</h1>
         <div class="views" role="group" aria-label="View">
           <button type="button" aria-pressed={view === 'month'} onClick={() => setView('month')}>Month</button>
           <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>List</button>
