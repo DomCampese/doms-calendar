@@ -5,15 +5,20 @@ import { PosterArt, POSTERS } from './posters'
 
 interface RowProps {
   event: CalendarEvent
-  /** The row warns if its event overlaps one of these. */
-  checkAgainst: CalendarEvent[]
+  /** The whole calendar, to find what this event overlaps. */
+  events: CalendarEvent[]
   onEvent(event: CalendarEvent): void
 }
 
 const day = (date: string) => Number(date.slice(8))
 
-export function AgendaRow({ event, checkAgainst, onEvent }: RowProps) {
-  const clashes = clashesWith(event, checkAgainst)
+function describeClashes([first, ...others]: CalendarEvent[]) {
+  if (others.length > 0) return `${others.length + 1} plans`
+  return first.kind === 'busy' ? 'a busy time' : first.title
+}
+
+export function AgendaRow({ event, events, onEvent }: RowProps) {
+  const clashes = clashesWith(event, events)
   const lastDate = lastShownDate(event)
   const manyDays = lastDate !== event.startDate
   const detail = [
@@ -33,7 +38,7 @@ export function AgendaRow({ event, checkAgainst, onEvent }: RowProps) {
           {detail.length > 0 && <span>{detail.join(' · ')}</span>}
           {event.tentative && <span>Not confirmed yet</span>}
           {clashes.length > 0 && (
-            <span class="overlap-badge">Overlaps {clashes.length === 1 ? clashes[0].title : `${clashes.length} plans`}</span>
+            <span class="overlap-badge">Overlaps {describeClashes(clashes)}</span>
           )}
         </span>
       </button>
@@ -42,11 +47,10 @@ export function AgendaRow({ event, checkAgainst, onEvent }: RowProps) {
 }
 
 interface AgendaProps extends Omit<RowProps, 'event'> {
-  events: CalendarEvent[]
   today: string
 }
 
-export function Agenda({ events, checkAgainst, today, onEvent }: AgendaProps) {
+export function Agenda({ events, today, onEvent }: AgendaProps) {
   const byMonth = Map.groupBy(
     events.filter((event) => lastShownDate(event) >= today),
     // A trip already under way is listed in the current month.
@@ -65,7 +69,7 @@ export function Agenda({ events, checkAgainst, today, onEvent }: AgendaProps) {
             </h2>
             <ul>
               {monthEvents.map((event) => (
-                <AgendaRow key={event.id} event={event} checkAgainst={checkAgainst} onEvent={onEvent} />
+                <AgendaRow key={event.id} event={event} events={events} onEvent={onEvent} />
               ))}
             </ul>
           </section>

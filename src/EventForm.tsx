@@ -170,8 +170,8 @@ export function EventForm({ role, start, events, editingId, asksForEmail, submit
           <label class="switch">
             <input id="busy" type="checkbox" checked={event.busy} onChange={(e) => change({ busy: e.currentTarget.checked })} />
             <span>
-              Show as busy
-              <small>Friends see when, and nothing else.</small>
+              Private
+              <small>Friends only see "Busy" and when it is.</small>
             </span>
           </label>
         </>

@@ -22,7 +22,8 @@ signed out.
 
 ## Rules
 
-- **A busy event's details stay on the server.** The Worker blanks the title,
+- **A private event's details stay on the server.** Friends see it as "Busy",
+  and the code calls it `busy`. The Worker blanks the title,
   type, people, place and notes before answering a friend (`hideDetails`).
 - **Dates and times have no time zone.** They are the local time where the
   event happens.
