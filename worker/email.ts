@@ -56,23 +56,23 @@ export function proposalEmail(
   events: CalendarEvent[],
 ): Email {
   const clashes = events.filter((event) => overlaps(event, proposal))
-  const text = [
-    `${proposer} proposed "${proposal.title}".`,
-    '',
+  const details = [
     `When: ${describeWhen(proposal)}`,
     proposal.people && `With: ${proposal.people}`,
     proposal.place && `Where: ${proposal.place}`,
     proposal.notes && `Note: ${proposal.notes}`,
     proposal.tentative && 'It is tentative.',
     proposal.busy && 'Private: they asked for it to show as "Busy".',
-    '',
-    clashes.length ? 'It overlaps:' : 'It does not overlap anything on your calendar.',
-    ...clashes.map((event) => `- ${event.title} (${describeWhen(event)})`),
-    '',
-    `Approve or decline it: ${env.SITE_URL}#proposals`,
   ]
-    .filter((line, i, lines) => line !== '' || lines[i - 1] !== '')
-    .join('\n')
+  const overlap = clashes.length
+    ? ['It overlaps:', ...clashes.map((event) => `- ${event.title} (${describeWhen(event)})`)]
+    : ['It does not overlap anything on your calendar.']
+  const text = [
+    `${proposer} proposed "${proposal.title}".`,
+    details.filter(Boolean).join('\n'),
+    overlap.join('\n'),
+    `Approve or decline it: ${env.SITE_URL}#proposals`,
+  ].join('\n\n')
   return {
     from: SHARED_SENDER,
     to: env.NOTIFY_EMAIL,

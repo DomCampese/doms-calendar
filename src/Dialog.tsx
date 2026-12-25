@@ -1,6 +1,5 @@
 import type { ComponentChildren } from 'preact'
 import { useEffect, useRef } from 'preact/hooks'
-import { lockPage } from './lockPage'
 
 interface Props {
   title: string
@@ -10,11 +9,7 @@ interface Props {
 
 export function Dialog({ title, onClose, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const unlock = lockPage()
-    ref.current?.showModal()
-    return unlock
-  }, [])
+  useEffect(() => ref.current?.showModal(), [])
   return (
     <dialog ref={ref} aria-labelledby="dialog-title" onClose={onClose}>
       <header>
