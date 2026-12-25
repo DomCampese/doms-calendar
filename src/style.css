@@ -7,6 +7,11 @@
   --tomato: #c93620;
   --cobalt: #2546c0;
   --display: 'Bowlby One', 'Arial Black', sans-serif;
+
+  /* Room the phone needs at each side. On an iPhone Duo the clock and camera float over the
+     right of the page, so words and buttons stay clear of it while the colours run underneath. */
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
 }
 
 * {
@@ -167,7 +172,7 @@ button:disabled {
 
 .page {
   min-height: 100vh;
-  padding: 0 max(3vw, 16px) 48px;
+  padding: 0 calc(max(3vw, 16px) + var(--safe-right)) 48px calc(max(3vw, 16px) + var(--safe-left));
   background: var(--ground);
 }
 
@@ -473,7 +478,8 @@ html:has(dialog[open]) {
 }
 
 dialog {
-  width: min(560px, calc(100vw - 24px));
+  inset-inline: var(--safe-left) var(--safe-right);
+  width: min(560px, calc(100vw - 24px - var(--safe-left) - var(--safe-right)));
   max-height: calc(100dvh - 24px);
   padding: 0 22px 22px;
   overflow: hidden auto;
@@ -729,6 +735,7 @@ form .switch {
 .login form {
   width: min(520px, 100%);
   padding: max(4vw, 24px);
+  padding-inline: calc(max(4vw, 24px) + var(--safe-left)) calc(max(4vw, 24px) + var(--safe-right));
 }
 
 .login h1 {
@@ -762,6 +769,7 @@ form .switch {
 .about .intro {
   max-width: 540px;
   padding: max(4vw, 24px);
+  padding-inline: calc(max(4vw, 24px) + var(--safe-left)) calc(max(4vw, 24px) + var(--safe-right));
   font-size: 1.125rem;
 }
 
@@ -773,7 +781,7 @@ form .switch {
 .about-text {
   display: grid;
   max-width: 720px;
-  padding: 48px max(4vw, 24px) 72px;
+  padding: 48px calc(max(4vw, 24px) + var(--safe-right)) 72px calc(max(4vw, 24px) + var(--safe-left));
   gap: 48px;
   font-size: 1.0625rem;
 }
@@ -856,38 +864,15 @@ form .switch {
   }
 
   .top {
-    padding: 14px 16px;
+    padding: 14px calc(16px + var(--safe-right)) 14px calc(16px + var(--safe-left));
   }
 
   .top h1 {
     width: 100%;
   }
 
-  /* Some phones float the clock and battery over the page's top right corner, about 75px in and
-     155px down. Buttons there can't be read or tapped, so this puts them on the left. */
-  .top::after {
-    width: 100%;
-    margin-top: -10px;
-    order: 1;
-    content: '';
-  }
-
   .top .primary {
-    order: 2;
-  }
-
-  dialog > header {
-    flex-direction: row-reverse;
-    justify-content: flex-end;
-  }
-
-  .close {
-    margin-left: -12px;
-  }
-
-  dialog > p,
-  .about .intro p {
-    max-width: 320px;
+    margin-left: auto;
   }
 
   .top .plain {
@@ -895,7 +880,25 @@ form .switch {
     margin-right: 12px;
   }
 
+  .banner {
+    padding-inline: calc(12px + var(--safe-left)) calc(12px + var(--safe-right));
+  }
+
+  .agenda h2 {
+    padding-left: calc(20px + var(--safe-left));
+  }
+
   .agenda ul {
-    padding-inline: 16px;
+    padding-inline: calc(16px + var(--safe-left)) 16px;
+  }
+
+  /* The bar runs under the clock; its words stop short of it. */
+  .agenda .bar {
+    padding-right: max(12px, var(--safe-right));
+  }
+
+  .empty,
+  .legend {
+    padding-inline: calc(20px + var(--safe-left)) calc(20px + var(--safe-right));
   }
 }
