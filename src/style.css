@@ -19,6 +19,11 @@
   min-width: 0;
 }
 
+/* Two quick taps on a month arrow would otherwise zoom the page. Pinching still zooms. */
+html {
+  touch-action: manipulation;
+}
+
 body {
   margin: 0;
   background: var(--paper);
