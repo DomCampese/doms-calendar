@@ -863,8 +863,31 @@ form .switch {
     width: 100%;
   }
 
+  /* Some phones float the clock and battery over the page's top right corner, about 75px in and
+     155px down. Buttons there can't be read or tapped, so this puts them on the left. */
+  .top::after {
+    width: 100%;
+    margin-top: -10px;
+    order: 1;
+    content: '';
+  }
+
   .top .primary {
-    margin-left: auto;
+    order: 2;
+  }
+
+  dialog > header {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+  }
+
+  .close {
+    margin-left: -12px;
+  }
+
+  dialog > p,
+  .about .intro p {
+    max-width: 320px;
   }
 
   .top .plain {
