@@ -300,10 +300,9 @@ function EventCard({ event }: { event: CalendarEvent }) {
   )
 }
 
-// The message can go to anyone, so it leaves out the title of a private plan.
-const SharePlan = ({ event }: { event: CalendarEvent }) => (
-  <ShareButton title={event.busy ? "Dom's Calendar" : event.title} path={PLAN_HASH + event.id} />
-)
+// Friends would only see "Busy" at a private plan's link.
+const SharePlan = ({ event }: { event: CalendarEvent }) =>
+  event.busy ? null : <ShareButton title={event.title} path={PLAN_HASH + event.id} />
 
 function AdminActions({ event, onEdit, onDeleted }: { event: CalendarEvent; onEdit(): void; onDeleted(): Promise<void> }) {
   const [confirming, setConfirming] = useState(false)
