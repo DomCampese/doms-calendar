@@ -1,6 +1,6 @@
 import { addDays, daysBetween, formatDate, formatTime, isDate, isTime } from './dates'
 
-export const KINDS = ['trip', 'out', 'hangout', 'family', 'work', 'other'] as const
+export const KINDS = ['trip', 'out', 'hangout', 'party', 'family', 'work', 'other'] as const
 export type Kind = (typeof KINDS)[number]
 
 /** Dates and times are wall-clock values where the event happens, with no time zone. */
