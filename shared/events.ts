@@ -69,6 +69,9 @@ export const overlaps = (a: When, b: When) =>
 export const clashesWith = (event: CalendarEvent, events: CalendarEvent[]) =>
   events.filter((other) => other.id !== event.id && overlaps(other, event))
 
+/** True only for Dom. Friends get a private plan with kind 'busy'. */
+export const isPrivate = (event: CalendarEvent) => event.busy && event.kind !== 'busy'
+
 export const hideDetails = (event: CalendarEvent): CalendarEvent =>
   event.busy
     ? { ...event, title: 'Busy', kind: 'busy', people: '', place: '', notes: '' }

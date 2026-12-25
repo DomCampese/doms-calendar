@@ -1,5 +1,6 @@
 import { formatDate, formatTime } from '../shared/dates'
-import { clashesWith, describeWhen, lastShownDate, type CalendarEvent } from '../shared/events'
+import { clashesWith, describeWhen, isPrivate, lastShownDate, type CalendarEvent } from '../shared/events'
+import { Lock } from './Lock'
 import { barClass } from './MonthGrid'
 import { PosterArt, POSTERS } from './posters'
 
@@ -37,6 +38,7 @@ export function AgendaRow({ event, events, onEvent }: RowProps) {
           <strong>{event.title}</strong>
           {detail.length > 0 && <span>{detail.join(' · ')}</span>}
           {event.tentative && <span>Not confirmed yet</span>}
+          {isPrivate(event) && <span><Lock /> Private</span>}
           {clashes.length > 0 && (
             <span class="overlap-badge">Overlaps {describeClashes(clashes)}</span>
           )}
