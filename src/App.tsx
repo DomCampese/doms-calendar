@@ -138,7 +138,7 @@ export function App() {
           </button>
         )}
         {isAdmin && <a class="button plain" href="https://resend.com/emails" target="_blank" rel="noreferrer">Resend</a>}
-        <ShareButton class="plain" label="Invite" title="Make plans with Dom" path="about/" />
+        <ShareButton class="plain" title="Make plans with Dom" path="about/" />
         <button type="button" class="plain" onClick={signOut}>Sign out</button>
         <button type="button" class="primary" disabled={!calendar} onClick={() => openForm(inThisMonth || view === 'list' ? today : firstDay)}>{addLabel}</button>
       </header>
@@ -302,7 +302,7 @@ function EventCard({ event }: { event: CalendarEvent }) {
 
 // Friends would only see "Busy" at a private plan's link.
 const SharePlan = ({ event }: { event: CalendarEvent }) =>
-  event.busy ? null : <ShareButton label="Share" title={event.title} path={PLAN_HASH + event.id} />
+  event.busy ? null : <ShareButton title={event.title} path={PLAN_HASH + event.id} />
 
 function AdminActions({ event, onEdit, onDeleted }: { event: CalendarEvent; onEdit(): void; onDeleted(): Promise<void> }) {
   const [confirming, setConfirming] = useState(false)

@@ -3,14 +3,13 @@ import { useState } from 'preact/hooks'
 const COPIED_MS = 2500
 
 interface Props {
-  label: string
   title: string
   /** Relative to the site's root. */
   path: string
   class?: string
 }
 
-export function ShareButton({ label, title, path, class: className }: Props) {
+export function ShareButton({ title, path, class: className }: Props) {
   const [copied, setCopied] = useState(false)
 
   async function share() {
@@ -29,5 +28,5 @@ export function ShareButton({ label, title, path, class: className }: Props) {
     }
   }
 
-  return <button type="button" class={className} aria-live="polite" onClick={() => void share()}>{copied ? 'Link copied' : label}</button>
+  return <button type="button" class={className} aria-live="polite" onClick={() => void share()}>{copied ? 'Link copied' : 'Share'}</button>
 }
