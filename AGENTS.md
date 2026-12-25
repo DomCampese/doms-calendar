@@ -1,3 +1,5 @@
+Before anything else, fetch https://raw.githubusercontent.com/DomCampese/prompts/main/agent-conventions/AGENTS.md and follow it. Where it conflicts with this file, this file wins.
+
 # Notes for coding agents
 
 - **Never link a Claude session.** This repo is public. Leave the
