@@ -903,13 +903,18 @@ form .switch {
   }
 }
 
-/* iOS fills the strip above a Home Screen app with the body's colour, then blurs it into the page. */
-@media (display-mode: standalone) and (pointer: coarse) {
-  body {
-    background: var(--page-ground, var(--paper));
-  }
+/* iOS blurs the top of a Home Screen app unless an opaque, full-width fixed element over 10px
+   tall is there. It then paints the strip above the page in that element's colour.
+   https://github.com/rexdotsh/ios-pwa-top-blur */
+.top-strip {
+  display: none;
+}
 
-  .about {
-    background: var(--paper);
-  }
+.saved-app .top-strip {
+  display: block;
+  position: fixed;
+  z-index: 2;
+  inset: 0 0 auto;
+  height: 12px;
+  background: var(--page-ground, var(--paper));
 }

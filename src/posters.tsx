@@ -227,6 +227,9 @@ export const POSTERS: Poster[] = [
   },
 ]
 
+// iOS sets navigator.standalone in a Home Screen app. Without a manifest, display-mode says browser.
+document.documentElement.classList.toggle('saved-app', 'standalone' in navigator && navigator.standalone === true)
+
 /** The Home Screen app's strip above the page takes this colour. */
 export function usePageGround(ground: string) {
   useLayoutEffect(() => document.documentElement.style.setProperty('--page-ground', ground), [ground])
