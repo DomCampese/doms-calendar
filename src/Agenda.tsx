@@ -14,7 +14,7 @@ const day = (date: string) => Number(date.slice(8))
 
 function describeClashes([first, ...others]: CalendarEvent[]) {
   if (others.length > 0) return `${others.length + 1} plans`
-  return first.kind === 'busy' ? 'a private plan' : first.title
+  return first.kind === 'busy' ? 'a busy time' : first.title
 }
 
 export function AgendaRow({ event, events, onEvent }: RowProps) {

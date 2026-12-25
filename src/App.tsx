@@ -257,7 +257,7 @@ function Clashes({ events, onEvent }: { events: CalendarEvent[]; onEvent?(event:
         {events.map((e) => (
           <li key={e.id}>
             {onEvent
-              ? <button type="button" onClick={() => onEvent(e)}><u>{e.kind === 'busy' ? 'A private plan' : e.title}</u>, {describeWhen(e)}</button>
+              ? <button type="button" onClick={() => onEvent(e)}><u>{e.title}</u>, {describeWhen(e)}</button>
               : <>{e.title}, {describeWhen(e)}</>}
           </li>
         ))}
