@@ -141,7 +141,7 @@ export function EventForm({ role, start, events, editingId, asksForEmail, submit
             {clashes.map((other) => (
               <li key={other.id}>
                 {other.kind === 'busy' ? 'Dom is busy' : other.title}, {describeWhen(other)}
-                {other.tentative && ' (maybe)'}
+                {other.tentative && ' (tentative)'}
               </li>
             ))}
           </ul>
@@ -161,12 +161,10 @@ export function EventForm({ role, start, events, editingId, asksForEmail, submit
         Notes
         <textarea id="notes" rows={2} maxLength={LIMITS.notes} value={event.notes} onInput={(e) => change({ notes: e.currentTarget.value })} />
       </label>
-      {isAdmin && (
-        <label class="switch">
-          <input id="tentative" type="checkbox" checked={event.tentative} onChange={(e) => change({ tentative: e.currentTarget.checked })} />
-          Not confirmed yet
-        </label>
-      )}
+      <label class="switch">
+        <input id="tentative" type="checkbox" checked={event.tentative} onChange={(e) => change({ tentative: e.currentTarget.checked })} />
+        Tentative
+      </label>
       <label class="switch">
         <input id="busy" type="checkbox" checked={event.busy} onChange={(e) => change({ busy: e.currentTarget.checked })} />
         <span>

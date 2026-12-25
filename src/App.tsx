@@ -44,7 +44,6 @@ const asInput = ({ kind, ...event }: CalendarEvent): EventInput => ({
 const fromProposal = (proposal: Proposal): EventInput => ({
   ...proposal,
   people: proposal.people || proposal.proposer,
-  tentative: false,
 })
 
 export function App() {
@@ -161,7 +160,7 @@ export function App() {
             {LEGEND.map((kind) => (
               <li key={kind}><i class={`bar kind-${kind}`} />{KIND_LABELS[kind]}</li>
             ))}
-            <li><i class="bar kind-out tentative" />Not confirmed yet</li>
+            <li><i class="bar kind-out tentative" />Tentative</li>
           </ul>
         </footer>
       </main>
@@ -270,7 +269,7 @@ function EventCard({ event }: { event: CalendarEvent }) {
   return (
     <dl class="details">
       <dt>When</dt>
-      <dd>{describeWhen(event)}{event.tentative && ' (not confirmed yet)'}</dd>
+      <dd>{describeWhen(event)}{event.tentative && ' (tentative)'}</dd>
       {event.kind !== 'busy' && <><dt>Type</dt><dd>{KIND_LABELS[event.kind]}</dd></>}
       {event.people && <><dt>With</dt><dd>{event.people}</dd></>}
       {event.place && <><dt>Where</dt><dd>{event.place}</dd></>}
@@ -328,7 +327,7 @@ function ProposalCard({ proposal, clashes, onApprove, onAnswered }: ProposalProp
       <h3>{proposal.title}</h3>
       <p>From {proposal.proposer}</p>
       {proposal.email && <p>Your answer will be emailed to {proposal.email}.</p>}
-      <EventCard event={{ ...proposal, tentative: false }} />
+      <EventCard event={proposal} />
       <Clashes events={clashes} />
       {error && <p class="error" role="alert">{error}</p>}
       {declining ? (

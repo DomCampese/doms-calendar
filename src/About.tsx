@@ -42,7 +42,7 @@ export function About({ month }: { month: number }) {
               <p>Tap a plan for the details. How it's drawn tells you how firm it is:</p>
               <ul class="samples">
                 <li><span class="bar kind-out">Trivia night</span>It's happening.</li>
-                <li><span class="bar kind-out tentative">Trivia night</span>Not confirmed yet.</li>
+                <li><span class="bar kind-out tentative">Trivia night</span>It's tentative, so it might not happen.</li>
                 <li><span class="bar kind-busy">Busy</span>Dom is taken. The details are private.</li>
               </ul>
             </li>
