@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'preact/hooks'
 import { formatDate, isoDate } from '../shared/dates'
 import {
   byStart,
+  clashesWith,
   describeWhen,
   LIMITS,
   overlaps,
@@ -187,6 +188,7 @@ export function App() {
       {panel?.name === 'event' && (
         <Dialog key={panel.event.id} title={panel.event.title} onClose={closePanel}>
           <EventCard event={panel.event} />
+          <Clashes events={clashesWith(panel.event, checkAgainst)} onEvent={openEvent} />
           {isAdmin && (
             <AdminActions
               event={panel.event}
@@ -244,6 +246,24 @@ export function App() {
           <button type="button" class="primary" onClick={closePanel}>Done</button>
         </Dialog>
       )}
+    </div>
+  )
+}
+
+function Clashes({ events, onEvent }: { events: CalendarEvent[]; onEvent?(event: CalendarEvent): void }) {
+  if (events.length === 0) return null
+  return (
+    <div class="clash">
+      <strong>This overlaps</strong>
+      <ul>
+        {events.map((e) => (
+          <li key={e.id}>
+            {onEvent
+              ? <button type="button" onClick={() => onEvent(e)}><u>{e.title}</u>, {describeWhen(e)}</button>
+              : <>{e.title}, {describeWhen(e)}</>}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
@@ -311,12 +331,7 @@ function ProposalCard({ proposal, clashes, onApprove, onAnswered }: ProposalProp
       <p>From {proposal.proposer}</p>
       {proposal.email && <p>Your answer will be emailed to {proposal.email}.</p>}
       <EventCard event={{ ...proposal, tentative: false, busy: false }} />
-      {clashes.length > 0 && (
-        <div class="clash">
-          <strong>This overlaps</strong>
-          <ul>{clashes.map((e) => <li key={e.id}>{e.title}, {describeWhen(e)}</li>)}</ul>
-        </div>
-      )}
+      <Clashes events={clashes} />
       {error && <p class="error" role="alert">{error}</p>}
       {declining ? (
         <form
