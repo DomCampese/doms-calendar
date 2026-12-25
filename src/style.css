@@ -744,6 +744,24 @@ form .switch {
   list-style: disc;
 }
 
+.clash ul:has(button) {
+  padding: 0;
+  list-style: none;
+}
+
+.clash button {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  font-weight: inherit;
+  text-align: left;
+}
+
+.clash u {
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
 /* Password page */
 
 .login {
