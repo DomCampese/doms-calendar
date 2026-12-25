@@ -186,7 +186,7 @@ export function EventForm({ role, start, events, editingId, asksForEmail, submit
         {!isAdmin && (
           <div class="audience">
             <p role="status">
-              {event.busy ? 'Only Dom sees the details. Everyone else sees "Busy".' : 'Anyone with the password can see this.'}
+              {event.busy ? 'Only Dom sees the details. Everyone else sees "Busy".' : 'Anyone with the password may see this.'}
             </p>
             <button type="button" onClick={() => change({ busy: !event.busy })}>{event.busy ? 'Undo' : 'Make private'}</button>
           </div>

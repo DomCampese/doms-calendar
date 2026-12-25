@@ -12,4 +12,4 @@ export const KIND_LABELS: Record<CalendarEvent['kind'], string> = {
 }
 
 export const LEGEND: CalendarEvent['kind'][] = ['trip', 'out', 'hangout', 'party', 'family', 'work', 'other', 'busy']
-export const DEFAULT_KIND: Kind = 'out'
+export const DEFAULT_KIND: Kind = 'hangout'
