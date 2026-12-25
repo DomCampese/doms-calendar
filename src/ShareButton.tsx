@@ -2,14 +2,21 @@ import { useState } from 'preact/hooks'
 
 const COPIED_MS = 2500
 
-export function ShareButton() {
+interface Props {
+  title: string
+  /** Relative to the site's root. */
+  path: string
+  class?: string
+}
+
+export function ShareButton({ title, path, class: className }: Props) {
   const [copied, setCopied] = useState(false)
 
   async function share() {
-    const url = new URL(`${import.meta.env.BASE_URL}about/`, location.href).href
+    const url = new URL(`${import.meta.env.BASE_URL}${path}`, location.href).href
     if (navigator.share) {
       // Rejects when the share sheet is closed without choosing anything.
-      await navigator.share({ title: 'Make plans with Dom', url }).catch(() => {})
+      await navigator.share({ title, url }).catch(() => {})
       return
     }
     try {
@@ -21,5 +28,5 @@ export function ShareButton() {
     }
   }
 
-  return <button type="button" class="plain" aria-live="polite" onClick={() => void share()}>{copied ? 'Link copied' : 'Share'}</button>
+  return <button type="button" class={className} aria-live="polite" onClick={() => void share()}>{copied ? 'Link copied' : 'Share'}</button>
 }
