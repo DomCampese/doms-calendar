@@ -28,8 +28,10 @@ type Panel =
   | { name: 'form'; start: EventInput; editingId?: string; proposal?: Proposal }
   | { name: 'proposals' }
   | { name: 'sent'; emailed: boolean }
+  | { name: 'missing' }
 
 const PROPOSALS_HASH = '#proposals'
+const PLAN_HASH = '#plan-'
 
 function localToday() {
   const now = new Date()
@@ -77,18 +79,28 @@ export function App() {
   useEffect(() => {
     if (!signedIn) return
     void refresh()
-    const onFocus = () => void refresh()
-    window.addEventListener('focus', onFocus)
-    return () => window.removeEventListener('focus', onFocus)
+    const reload = () => void refresh()
+    window.addEventListener('focus', reload)
+    // A link opened while the calendar is already open only changes the hash.
+    window.addEventListener('hashchange', reload)
+    return () => {
+      window.removeEventListener('focus', reload)
+      window.removeEventListener('hashchange', reload)
+    }
   }, [signedIn, refresh])
 
   const role = calendar?.role
   useEffect(() => {
-    if (role === 'admin' && location.hash === PROPOSALS_HASH) {
-      setPanel({ name: 'proposals' })
-      history.replaceState(null, '', location.pathname)
-    }
-  }, [role])
+    if (!calendar) return
+    const { hash } = location
+    if (hash.startsWith(PLAN_HASH)) {
+      const event = calendar.events.find((e) => e.id === hash.slice(PLAN_HASH.length))
+      if (event) setMonth(monthOf(event.startDate))
+      setPanel(event ? { name: 'event', event } : { name: 'missing' })
+    } else if (hash === PROPOSALS_HASH && calendar.role === 'admin') setPanel({ name: 'proposals' })
+    else return
+    history.replaceState(null, '', location.pathname)
+  }, [calendar])
 
   usePageGround(POSTERS[(signedIn ? month : monthOf(today)).month - 1].ground)
   if (!signedIn) return <Login month={monthOf(today).month} onDone={() => setSignedIn(true)} />
@@ -126,7 +138,7 @@ export function App() {
           </button>
         )}
         {isAdmin && <a class="button plain" href="https://resend.com/emails" target="_blank" rel="noreferrer">Resend</a>}
-        <ShareButton />
+        <ShareButton class="plain" title="Make plans with Dom" path="about/" />
         <button type="button" class="plain" onClick={signOut}>Sign out</button>
         <button type="button" class="primary" disabled={!calendar} onClick={() => openForm(inThisMonth || view === 'list' ? today : firstDay)}>{addLabel}</button>
       </header>
@@ -186,7 +198,7 @@ export function App() {
         <Dialog key={panel.event.id} title={panel.event.title} onClose={closePanel}>
           <EventCard event={panel.event} />
           <Clashes events={clashesWith(panel.event, events)} onEvent={openEvent} />
-          {isAdmin && (
+          {isAdmin ? (
             <AdminActions
               event={panel.event}
               onEdit={() => setPanel({ name: 'form', start: asInput(panel.event), editingId: panel.event.id })}
@@ -195,7 +207,16 @@ export function App() {
                 closePanel()
               }}
             />
+          ) : (
+            <SharePlan event={panel.event} />
           )}
+        </Dialog>
+      )}
+
+      {panel?.name === 'missing' && (
+        <Dialog key="missing" title="Plan not found" onClose={closePanel}>
+          <p>It may have been deleted.</p>
+          <button type="button" class="primary" onClick={closePanel}>See the calendar</button>
         </Dialog>
       )}
 
@@ -279,6 +300,11 @@ function EventCard({ event }: { event: CalendarEvent }) {
   )
 }
 
+// The message can go to anyone, so it leaves out the title of a private plan.
+const SharePlan = ({ event }: { event: CalendarEvent }) => (
+  <ShareButton title={event.busy ? "Dom's Calendar" : event.title} path={PLAN_HASH + event.id} />
+)
+
 function AdminActions({ event, onEdit, onDeleted }: { event: CalendarEvent; onEdit(): void; onDeleted(): Promise<void> }) {
   const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState('')
@@ -295,6 +321,7 @@ function AdminActions({ event, onEdit, onDeleted }: { event: CalendarEvent; onEd
       {error && <p class="error" role="alert">{error}</p>}
       <div class="actions">
         <button type="button" class="primary" onClick={onEdit}>Edit</button>
+        <SharePlan event={event} />
         {confirming
           ? <button type="button" class="danger" onClick={() => void remove()}>Yes, delete it</button>
           : <button type="button" onClick={() => setConfirming(true)}>Delete</button>}
