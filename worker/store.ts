@@ -1,4 +1,4 @@
-import type { CalendarEvent, EventDetails, EventInput, Kind, Plan, Proposal } from '../shared/events'
+import type { CalendarEvent, EventInput, Kind, Proposal } from '../shared/events'
 
 interface PlanRow {
   id: string
@@ -11,11 +11,8 @@ interface PlanRow {
   people: string
   place: string
   notes: string
-  busy: number
-}
-
-interface EventRow extends PlanRow {
   tentative: number
+  busy: number
 }
 
 interface ProposalRow extends PlanRow {
@@ -35,14 +32,14 @@ const planFrom = (row: PlanRow) => ({
   people: row.people,
   place: row.place,
   notes: row.notes,
+  tentative: row.tentative === 1,
   busy: row.busy === 1,
 })
 
-const DETAIL_COLUMNS =
-  'title, kind, start_date, end_date, start_time, end_time, people, place, notes'
-const EVENT_COLUMNS = `${DETAIL_COLUMNS}, tentative, busy`
+const PLAN_COLUMNS =
+  'title, kind, start_date, end_date, start_time, end_time, people, place, notes, tentative, busy'
 
-const detailValues = (e: EventDetails) => [
+const planValues = (e: EventInput) => [
   e.title,
   e.kind,
   e.startDate,
@@ -52,32 +49,30 @@ const detailValues = (e: EventDetails) => [
   e.people,
   e.place,
   e.notes,
+  Number(e.tentative),
+  Number(e.busy),
 ]
-const eventValues = (e: EventInput) => [...detailValues(e), Number(e.tentative), Number(e.busy)]
 
 export async function listEvents(db: D1Database): Promise<CalendarEvent[]> {
   const { results } = await db
     .prepare('SELECT * FROM events ORDER BY start_date, start_time')
-    .all<EventRow>()
-  return results.map((row) => ({
-    ...planFrom(row),
-    tentative: row.tentative === 1,
-  }))
+    .all<PlanRow>()
+  return results.map(planFrom)
 }
 
 export async function addEvent(db: D1Database, event: EventInput): Promise<CalendarEvent> {
   const id = crypto.randomUUID()
   await db
-    .prepare(`INSERT INTO events (id, ${EVENT_COLUMNS}) VALUES (?${', ?'.repeat(11)})`)
-    .bind(id, ...eventValues(event))
+    .prepare(`INSERT INTO events (id, ${PLAN_COLUMNS}) VALUES (?${', ?'.repeat(11)})`)
+    .bind(id, ...planValues(event))
     .run()
   return { id, ...event }
 }
 
 export async function updateEvent(db: D1Database, id: string, event: EventInput) {
   const { meta } = await db
-    .prepare(`UPDATE events SET (${EVENT_COLUMNS}) = (?${', ?'.repeat(10)}) WHERE id = ?`)
-    .bind(...eventValues(event), id)
+    .prepare(`UPDATE events SET (${PLAN_COLUMNS}) = (?${', ?'.repeat(10)}) WHERE id = ?`)
+    .bind(...planValues(event), id)
     .run()
   return meta.changes > 0
 }
@@ -103,13 +98,13 @@ export const addProposal = (
   db: D1Database,
   proposer: string,
   email: string | null,
-  plan: Plan,
+  plan: EventInput,
 ) =>
   db
     .prepare(
-      `INSERT INTO proposals (id, proposer, email, created_at, ${DETAIL_COLUMNS}, busy) VALUES (?${', ?'.repeat(13)})`,
+      `INSERT INTO proposals (id, proposer, email, created_at, ${PLAN_COLUMNS}) VALUES (?${', ?'.repeat(14)})`,
     )
-    .bind(crypto.randomUUID(), proposer, email, new Date().toISOString(), ...detailValues(plan), Number(plan.busy))
+    .bind(crypto.randomUUID(), proposer, email, new Date().toISOString(), ...planValues(plan))
     .run()
 
 /**
@@ -121,10 +116,10 @@ export async function approveProposal(db: D1Database, id: string, event: EventIn
     db.prepare('SELECT email FROM proposals WHERE id = ?').bind(id),
     db
       .prepare(
-        `INSERT INTO events (id, ${EVENT_COLUMNS}) SELECT ?${', ?'.repeat(11)}
+        `INSERT INTO events (id, ${PLAN_COLUMNS}) SELECT ?${', ?'.repeat(11)}
          WHERE EXISTS (SELECT 1 FROM proposals WHERE id = ? AND state = 'pending')`,
       )
-      .bind(crypto.randomUUID(), ...eventValues(event), id),
+      .bind(crypto.randomUUID(), ...planValues(event), id),
     db
       .prepare(`UPDATE proposals SET state = 'approved', email = NULL WHERE id = ? AND state = 'pending'`)
       .bind(id),

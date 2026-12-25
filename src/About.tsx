@@ -42,14 +42,14 @@ export function About({ month }: { month: number }) {
               <p>Tap a plan for the details. How it's drawn tells you how firm it is:</p>
               <ul class="samples">
                 <li><span class="bar kind-out">Trivia night</span>It's happening.</li>
-                <li><span class="bar kind-out tentative">Trivia night</span>Not confirmed yet.</li>
+                <li><span class="bar kind-out tentative">Trivia night</span>It's tentative, so it might not happen.</li>
                 <li><span class="bar kind-busy">Busy</span>Dom is taken. The details are private.</li>
               </ul>
             </li>
             <li>
               <h3>Suggest a plan</h3>
               <p>Choose "Suggest a plan" and fill in your name, the plan and the date. If it overlaps something, you'll see that before you send it.</p>
-              <p>Tick "Private" and only Dom sees the details. Everyone else sees "Busy" and when it is.</p>
+              <p>Choose "Make private" and only Dom sees the details. Everyone else sees "Busy" and when it is.</p>
             </li>
             <li>
               <h3>Wait for a yes</h3>

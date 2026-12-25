@@ -4,7 +4,6 @@ import {
   InvalidInput,
   readEmail,
   readEvent,
-  readPlan,
   readText,
   type Role,
 } from '../shared/events'
@@ -95,7 +94,7 @@ const ROUTES: Route[] = [
       const body = await readBody(request)
       const proposer = readText(body, 'proposer', 'Your name', true)
       const email = canEmailFriends(env) ? readEmail(body) : null
-      const plan = readPlan(body)
+      const plan = readEvent(body)
       await takeHit(request, env.DB, 'propose', PROPOSALS.limit, PROPOSALS.windowMinutes)
       await store.addProposal(env.DB, proposer, email, plan)
       const events = await store.listEvents(env.DB)
