@@ -165,17 +165,15 @@ export function EventForm({ role, start, events, editingId, asksForEmail, submit
         <input id="tentative" type="checkbox" checked={event.tentative} onChange={(e) => change({ tentative: e.currentTarget.checked })} />
         Tentative
       </label>
-      <label class="switch">
-        <input id="busy" type="checkbox" checked={event.busy} onChange={(e) => change({ busy: e.currentTarget.checked })} />
-        <span>
-          Private
-          <small>
-            {isAdmin
-              ? 'Friends only see "Busy" and when it is.'
-              : 'Only Dom sees the details. The calendar just says "Busy" and when it is, even to you.'}
-          </small>
-        </span>
-      </label>
+      {isAdmin && (
+        <label class="switch">
+          <input id="busy" type="checkbox" checked={event.busy} onChange={(e) => change({ busy: e.currentTarget.checked })} />
+          <span>
+            Private
+            <small>Friends only see "Busy" and when it is.</small>
+          </span>
+        </label>
+      )}
       {asksForEmail && (
         <label>
           Your email address (optional)
@@ -185,6 +183,14 @@ export function EventForm({ role, start, events, editingId, asksForEmail, submit
       )}
       <div class="submit">
         {error && <p class="error" role="alert">{error}</p>}
+        {!isAdmin && (
+          <div class="audience">
+            <p role="status">
+              {event.busy ? 'Only Dom sees the details. Everyone else sees "Busy".' : 'Anyone with the password can see this.'}
+            </p>
+            <button type="button" onClick={() => change({ busy: !event.busy })}>{event.busy ? 'Undo' : 'Make private'}</button>
+          </div>
+        )}
         <button type="submit" class="primary" disabled={saving}>{saving ? 'Saving…' : submitLabel}</button>
       </div>
     </form>

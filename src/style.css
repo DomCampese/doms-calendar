@@ -667,6 +667,29 @@ textarea {
   background: var(--paper);
 }
 
+.audience {
+  display: flex;
+  padding-top: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 2px solid var(--rule);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.audience p {
+  margin: 0;
+}
+
+.audience button {
+  flex: none;
+  padding: 0;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .pair {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));

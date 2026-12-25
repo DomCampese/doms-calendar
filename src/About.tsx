@@ -49,7 +49,7 @@ export function About({ month }: { month: number }) {
             <li>
               <h3>Suggest a plan</h3>
               <p>Choose "Suggest a plan" and fill in your name, the plan and the date. If it overlaps something, you'll see that before you send it.</p>
-              <p>Tick "Private" and only Dom sees the details. Everyone else sees "Busy" and when it is.</p>
+              <p>Choose "Make private" and only Dom sees the details. Everyone else sees "Busy" and when it is.</p>
             </li>
             <li>
               <h3>Wait for a yes</h3>
