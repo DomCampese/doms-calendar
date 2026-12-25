@@ -483,6 +483,18 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
+.overlap-badge {
+  justify-self: start;
+  margin-top: 6px;
+  padding: 1px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: #f6b72b;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
 .empty {
   margin: 0;
   padding: 48px 20px;

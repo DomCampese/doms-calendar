@@ -97,6 +97,8 @@ export function App() {
   const events = calendar?.events ?? []
   const proposals = calendar?.proposals ?? []
   const isAdmin = role === 'admin'
+  // Friends can't do anything about Dom's double bookings, so only Dom is warned.
+  const checkAgainst = isAdmin ? events : []
   const addLabel = isAdmin ? 'Add a plan' : 'Suggest a plan'
   const openForm = (date: string) => setPanel({ name: 'form', start: blankEvent(date) })
   const openEvent = (event: CalendarEvent) => setPanel({ name: 'event', event })
@@ -153,7 +155,7 @@ export function App() {
           <MonthGrid month={month} today={today} events={events} onDay={(date) => setPanel({ name: 'day', date })} onEvent={openEvent} />
         </div>
         <div class="list-view">
-          {calendar && <Agenda events={events} today={today} onEvent={openEvent} />}
+          {calendar && <Agenda events={events} checkAgainst={checkAgainst} today={today} onEvent={openEvent} />}
         </div>
         <footer>
           <ul class="legend">
@@ -170,7 +172,7 @@ export function App() {
           {events.some((e) => shownOn(e, panel.date)) ? (
             <ul class="day-list">
               {events.filter((e) => shownOn(e, panel.date)).sort(byStart).map((event) => (
-                <AgendaRow key={event.id} event={event} onEvent={openEvent} />
+                <AgendaRow key={event.id} event={event} checkAgainst={checkAgainst} onEvent={openEvent} />
               ))}
             </ul>
           ) : (
