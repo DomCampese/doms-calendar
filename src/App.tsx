@@ -4,6 +4,7 @@ import {
   byStart,
   clashesWith,
   describeWhen,
+  isPrivate,
   LIMITS,
   overlaps,
   type CalendarEvent,
@@ -275,7 +276,7 @@ function EventCard({ event }: { event: CalendarEvent }) {
       {event.people && <><dt>With</dt><dd>{event.people}</dd></>}
       {event.place && <><dt>Where</dt><dd>{event.place}</dd></>}
       {event.notes && <><dt>Notes</dt><dd class="notes">{event.notes}</dd></>}
-      {event.busy && event.kind !== 'busy' && <><dt>Private</dt><dd>Friends only see "Busy" and when it is</dd></>}
+      {isPrivate(event) && <><dt>Private</dt><dd>Friends only see "Busy" and when it is</dd></>}
     </dl>
   )
 }

@@ -1,6 +1,7 @@
 import { formatDate, formatTime } from '../shared/dates'
-import type { CalendarEvent } from '../shared/events'
+import { isPrivate, type CalendarEvent } from '../shared/events'
 import { layOutWeek, monthOf, shownOn, weeksOf, type Month } from '../shared/month'
+import { Lock } from './Lock'
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const MAX_LANES = 4
@@ -50,7 +51,7 @@ function Week({ week, month, today, events, onDay, onEvent }: Props & { week: st
             style={{ gridColumn: `${column + 1} / span ${span}`, gridRow: lane + 2 }}
             onClick={() => onEvent(event)}
           >
-            {event.startTime && startsHere && <small>{formatTime(event.startTime)}</small>} {event.title}
+            {isPrivate(event) && <Lock label="Private" />} {event.startTime && startsHere && <small>{formatTime(event.startTime)}</small>} {event.title}
           </button>
         ))}
     </div>

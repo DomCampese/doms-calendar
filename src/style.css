@@ -173,6 +173,12 @@ button:disabled {
   color: var(--ink);
 }
 
+.lock {
+  width: 0.875em;
+  height: 0.875em;
+  vertical-align: -0.08em;
+}
+
 /* Page */
 
 .page {
