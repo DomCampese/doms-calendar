@@ -902,3 +902,14 @@ form .switch {
     padding-inline: calc(20px + var(--safe-left)) calc(20px + var(--safe-right));
   }
 }
+
+/* iOS fills the strip above a Home Screen app with the body's colour, then blurs it into the page. */
+@media (display-mode: standalone) and (pointer: coarse) {
+  body {
+    background: var(--page-ground, var(--paper));
+  }
+
+  .about {
+    background: var(--paper);
+  }
+}

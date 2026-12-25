@@ -1,9 +1,10 @@
-import { PosterArt, POSTERS } from './posters'
+import { PosterArt, POSTERS, usePageGround } from './posters'
 
 const CALENDAR_URL = import.meta.env.BASE_URL
 
 export function About({ month }: { month: number }) {
   const { ground, text } = POSTERS[month - 1]
+  usePageGround(ground)
   return (
     <main class="about">
       <header style={{ '--ground': ground, '--ground-text': text }}>
