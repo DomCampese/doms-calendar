@@ -739,6 +739,10 @@ form .switch {
   background: #f6b72b;
 }
 
+.clash + .details {
+  margin-top: 16px;
+}
+
 .clash ul {
   padding-left: 18px;
   list-style: disc;

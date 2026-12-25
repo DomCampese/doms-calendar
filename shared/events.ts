@@ -66,6 +66,9 @@ export const overlaps = (a: When, b: When) =>
     ? spanStart(a) < spanEnd(b) && spanStart(b) < spanEnd(a)
     : a.startDate <= lastShownDate(b) && b.startDate <= lastShownDate(a)
 
+export const clashesWith = (event: CalendarEvent, events: CalendarEvent[]) =>
+  events.filter((other) => other.id !== event.id && overlaps(other, event))
+
 export const hideDetails = (event: CalendarEvent): CalendarEvent =>
   event.busy
     ? { ...event, title: 'Busy', kind: 'busy', people: '', place: '', notes: '' }

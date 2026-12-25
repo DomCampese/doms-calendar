@@ -1,5 +1,5 @@
 import { formatDate, formatTime } from '../shared/dates'
-import { describeWhen, lastShownDate, overlaps, type CalendarEvent } from '../shared/events'
+import { clashesWith, describeWhen, lastShownDate, type CalendarEvent } from '../shared/events'
 import { barClass } from './MonthGrid'
 import { PosterArt, POSTERS } from './posters'
 
@@ -13,7 +13,7 @@ interface RowProps {
 const day = (date: string) => Number(date.slice(8))
 
 export function AgendaRow({ event, checkAgainst, onEvent }: RowProps) {
-  const clashes = checkAgainst.filter((other) => other.id !== event.id && overlaps(other, event))
+  const clashes = clashesWith(event, checkAgainst)
   const lastDate = lastShownDate(event)
   const manyDays = lastDate !== event.startDate
   const detail = [
