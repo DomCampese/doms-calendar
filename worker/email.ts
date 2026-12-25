@@ -4,6 +4,7 @@ import {
   type CalendarEvent,
   type EventDetails,
   type EventInput,
+  type Plan,
 } from '../shared/events'
 
 interface Email {
@@ -24,6 +25,7 @@ export function acceptedEmail(env: Env, to: string, event: EventInput): Email {
   const details = [
     `When: ${describeWhen(event)}`,
     event.place && !event.busy && `Where: ${event.place}`,
+    event.busy && 'It shows on the calendar as "Busy", with no details.',
     event.tentative && 'It is marked as not confirmed yet, so check with Dom before you book anything.',
   ]
   const text = [
@@ -51,7 +53,7 @@ export function declinedEmail(env: Env, to: string, plan: EventDetails, reason: 
 export function proposalEmail(
   env: Env,
   proposer: string,
-  proposal: EventDetails,
+  proposal: Plan,
   events: CalendarEvent[],
 ): Email {
   const clashes = events.filter((event) => overlaps(event, proposal))
@@ -62,6 +64,7 @@ export function proposalEmail(
     proposal.people && `With: ${proposal.people}`,
     proposal.place && `Where: ${proposal.place}`,
     proposal.notes && `Note: ${proposal.notes}`,
+    proposal.busy && 'Private: they asked for it to show as "Busy".',
     '',
     clashes.length ? 'It overlaps:' : 'It does not overlap anything on your calendar.',
     ...clashes.map((event) => `- ${event.title} (${describeWhen(event)})`),

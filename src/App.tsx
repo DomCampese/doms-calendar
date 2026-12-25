@@ -45,7 +45,6 @@ const fromProposal = (proposal: Proposal): EventInput => ({
   ...proposal,
   people: proposal.people || proposal.proposer,
   tentative: false,
-  busy: false,
 })
 
 export function App() {
@@ -329,7 +328,7 @@ function ProposalCard({ proposal, clashes, onApprove, onAnswered }: ProposalProp
       <h3>{proposal.title}</h3>
       <p>From {proposal.proposer}</p>
       {proposal.email && <p>Your answer will be emailed to {proposal.email}.</p>}
-      <EventCard event={{ ...proposal, tentative: false, busy: false }} />
+      <EventCard event={{ ...proposal, tentative: false }} />
       <Clashes events={clashes} />
       {error && <p class="error" role="alert">{error}</p>}
       {declining ? (
