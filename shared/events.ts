@@ -21,9 +21,13 @@ export interface EventDetails extends When {
   kind: Kind
 }
 
-export interface EventInput extends EventDetails {
-  tentative: boolean
+/** What a friend asks for. */
+export interface Plan extends EventDetails {
   busy: boolean
+}
+
+export interface EventInput extends Plan {
+  tentative: boolean
 }
 
 /** Friends receive a busy event with kind 'busy' and its details blank. */
@@ -32,7 +36,7 @@ export interface CalendarEvent extends Omit<EventInput, 'kind'> {
   kind: Kind | 'busy'
 }
 
-export interface Proposal extends EventDetails {
+export interface Proposal extends Plan {
   id: string
   proposer: string
   /** Where to send Dom's answer. Null if none was given. */
@@ -120,7 +124,7 @@ export function readEmail(input: Fields) {
   return email || null
 }
 
-export function readDetails(input: Fields): EventDetails {
+function readDetails(input: Fields): EventDetails {
   const { startDate, endDate, kind } = input
   const startTime = input.startTime ?? null
   const endTime = input.endTime ?? null
@@ -149,8 +153,9 @@ export function readDetails(input: Fields): EventDetails {
   }
 }
 
+export const readPlan = (input: Fields): Plan => ({ ...readDetails(input), busy: input.busy === true })
+
 export const readEvent = (input: Fields): EventInput => ({
-  ...readDetails(input),
+  ...readPlan(input),
   tentative: input.tentative === true,
-  busy: input.busy === true,
 })

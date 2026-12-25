@@ -1,6 +1,6 @@
-import type { CalendarEvent, EventDetails, EventInput, Kind, Proposal } from '../shared/events'
+import type { CalendarEvent, EventDetails, EventInput, Kind, Plan, Proposal } from '../shared/events'
 
-interface DetailsRow {
+interface PlanRow {
   id: string
   title: string
   kind: Kind
@@ -11,20 +11,20 @@ interface DetailsRow {
   people: string
   place: string
   notes: string
-}
-
-interface EventRow extends DetailsRow {
-  tentative: number
   busy: number
 }
 
-interface ProposalRow extends DetailsRow {
+interface EventRow extends PlanRow {
+  tentative: number
+}
+
+interface ProposalRow extends PlanRow {
   proposer: string
   email: string | null
   created_at: string
 }
 
-const detailsFrom = (row: DetailsRow) => ({
+const planFrom = (row: PlanRow) => ({
   id: row.id,
   title: row.title,
   kind: row.kind,
@@ -35,6 +35,7 @@ const detailsFrom = (row: DetailsRow) => ({
   people: row.people,
   place: row.place,
   notes: row.notes,
+  busy: row.busy === 1,
 })
 
 const DETAIL_COLUMNS =
@@ -59,9 +60,8 @@ export async function listEvents(db: D1Database): Promise<CalendarEvent[]> {
     .prepare('SELECT * FROM events ORDER BY start_date, start_time')
     .all<EventRow>()
   return results.map((row) => ({
-    ...detailsFrom(row),
+    ...planFrom(row),
     tentative: row.tentative === 1,
-    busy: row.busy === 1,
   }))
 }
 
@@ -86,7 +86,7 @@ export const deleteEvent = (db: D1Database, id: string) =>
   db.prepare('DELETE FROM events WHERE id = ?').bind(id).run()
 
 const proposalFrom = (row: ProposalRow): Proposal => ({
-  ...detailsFrom(row),
+  ...planFrom(row),
   proposer: row.proposer,
   email: row.email,
   createdAt: row.created_at,
@@ -103,13 +103,13 @@ export const addProposal = (
   db: D1Database,
   proposer: string,
   email: string | null,
-  details: EventDetails,
+  plan: Plan,
 ) =>
   db
     .prepare(
-      `INSERT INTO proposals (id, proposer, email, created_at, ${DETAIL_COLUMNS}) VALUES (?${', ?'.repeat(12)})`,
+      `INSERT INTO proposals (id, proposer, email, created_at, ${DETAIL_COLUMNS}, busy) VALUES (?${', ?'.repeat(13)})`,
     )
-    .bind(crypto.randomUUID(), proposer, email, new Date().toISOString(), ...detailValues(details))
+    .bind(crypto.randomUUID(), proposer, email, new Date().toISOString(), ...detailValues(plan), Number(plan.busy))
     .run()
 
 /**

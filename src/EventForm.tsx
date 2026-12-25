@@ -162,20 +162,22 @@ export function EventForm({ role, start, events, editingId, asksForEmail, submit
         <textarea id="notes" rows={2} maxLength={LIMITS.notes} value={event.notes} onInput={(e) => change({ notes: e.currentTarget.value })} />
       </label>
       {isAdmin && (
-        <>
-          <label class="switch">
-            <input id="tentative" type="checkbox" checked={event.tentative} onChange={(e) => change({ tentative: e.currentTarget.checked })} />
-            Not confirmed yet
-          </label>
-          <label class="switch">
-            <input id="busy" type="checkbox" checked={event.busy} onChange={(e) => change({ busy: e.currentTarget.checked })} />
-            <span>
-              Private
-              <small>Friends only see "Busy" and when it is.</small>
-            </span>
-          </label>
-        </>
+        <label class="switch">
+          <input id="tentative" type="checkbox" checked={event.tentative} onChange={(e) => change({ tentative: e.currentTarget.checked })} />
+          Not confirmed yet
+        </label>
       )}
+      <label class="switch">
+        <input id="busy" type="checkbox" checked={event.busy} onChange={(e) => change({ busy: e.currentTarget.checked })} />
+        <span>
+          Private
+          <small>
+            {isAdmin
+              ? 'Friends only see "Busy" and when it is.'
+              : 'Only Dom sees the details. The calendar just says "Busy" and when it is, even to you.'}
+          </small>
+        </span>
+      </label>
       {asksForEmail && (
         <label>
           Your email address (optional)

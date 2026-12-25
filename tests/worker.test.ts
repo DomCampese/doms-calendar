@@ -130,6 +130,22 @@ it('emails a proposal and approves it once', async () => {
   expect(after.proposals).toEqual([])
 })
 
+it('keeps a plan private when the friend asks', async () => {
+  const admin = await logIn('test-admin')
+  const viewer = await logIn('test-view')
+  const plan = { ...trip, tentative: false }
+  await call('POST', 'proposals', { token: viewer, body: { ...plan, proposer: 'Ruth', email: 'ruth@example.com' } })
+  expect(JSON.parse(String(resend.mock.calls[0][1]?.body)).text).toContain('Private: they asked')
+  const [proposal] = (await calendar(admin)).proposals
+  expect(proposal).toMatchObject({ title: trip.title, busy: true })
+
+  await call('POST', `proposals/${proposal.id}/approve`, { token: admin, body: { ...proposal, tentative: false } })
+  expect(JSON.parse(String(resend.mock.calls[1][1]?.body)).text).toContain('shows on the calendar as "Busy"')
+  expect((await calendar(admin)).events[0]).toMatchObject({ title: trip.title, busy: true })
+  const seen = await (await call('GET', 'calendar', { token: viewer })).text()
+  for (const secret of ['Surprise', 'Sam', 'Anchor', 'Alex', 'Ruth']) expect(seen).not.toContain(secret)
+})
+
 it('keeps a proposal when the email fails, and declines it', async () => {
   resend.mockRejectedValue(new Error('down'))
   const admin = await logIn('test-admin')
