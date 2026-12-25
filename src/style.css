@@ -910,7 +910,7 @@ form .switch {
   display: none;
 }
 
-.saved-app .top-strip {
+.saved-app .top-strip:not([hidden]) {
   display: block;
   position: fixed;
   z-index: 2;
