@@ -160,8 +160,10 @@ it('keeps a proposal when the email fails, and declines it', async () => {
 it('emails the friend once when their plan is accepted, and forgets the address', async () => {
   const admin = await logIn('test-admin')
   const viewer = await logIn('test-view')
-  const plan = { ...trip, title: 'Gig', busy: false, tentative: false }
+  const plan = { ...trip, title: 'Gig', people: '', busy: false, tentative: false }
   await call('POST', 'proposals', { token: viewer, body: { ...plan, proposer: 'Ruth', email: 'ruth@example.com' } })
+  const asked = JSON.parse(String(resend.mock.calls[0][1]?.body)).text
+  expect(asked).toMatch(/^Ruth proposed "Gig"\.\n\nWhen: .+\nWhere: The Anchor\nNote: .+\n\nIt does not overlap/)
   expect(await (await call('GET', 'calendar', { token: viewer })).text()).not.toContain('ruth@example.com')
   const [proposal] = (await calendar(admin)).proposals
   expect(proposal.email).toBe('ruth@example.com')
