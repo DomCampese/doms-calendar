@@ -1,16 +1,19 @@
 import { formatDate, formatTime } from '../shared/dates'
-import { describeWhen, lastShownDate, type CalendarEvent } from '../shared/events'
+import { describeWhen, lastShownDate, overlaps, type CalendarEvent } from '../shared/events'
 import { barClass } from './MonthGrid'
 import { PosterArt, POSTERS } from './posters'
 
 interface RowProps {
   event: CalendarEvent
+  /** The row warns if its event overlaps one of these. */
+  checkAgainst: CalendarEvent[]
   onEvent(event: CalendarEvent): void
 }
 
 const day = (date: string) => Number(date.slice(8))
 
-export function AgendaRow({ event, onEvent }: RowProps) {
+export function AgendaRow({ event, checkAgainst, onEvent }: RowProps) {
+  const clashes = checkAgainst.filter((other) => other.id !== event.id && overlaps(other, event))
   const lastDate = lastShownDate(event)
   const manyDays = lastDate !== event.startDate
   const detail = [
@@ -29,13 +32,21 @@ export function AgendaRow({ event, onEvent }: RowProps) {
           <strong>{event.title}</strong>
           {detail.length > 0 && <span>{detail.join(' · ')}</span>}
           {event.tentative && <span>Not confirmed yet</span>}
+          {clashes.length > 0 && (
+            <span class="overlap-badge">Overlaps {clashes.length === 1 ? clashes[0].title : `${clashes.length} plans`}</span>
+          )}
         </span>
       </button>
     </li>
   )
 }
 
-export function Agenda({ events, today, onEvent }: { events: CalendarEvent[]; today: string; onEvent(event: CalendarEvent): void }) {
+interface AgendaProps extends Omit<RowProps, 'event'> {
+  events: CalendarEvent[]
+  today: string
+}
+
+export function Agenda({ events, checkAgainst, today, onEvent }: AgendaProps) {
   const byMonth = Map.groupBy(
     events.filter((event) => lastShownDate(event) >= today),
     // A trip already under way is listed in the current month.
@@ -54,7 +65,7 @@ export function Agenda({ events, today, onEvent }: { events: CalendarEvent[]; to
             </h2>
             <ul>
               {monthEvents.map((event) => (
-                <AgendaRow key={event.id} event={event} onEvent={onEvent} />
+                <AgendaRow key={event.id} event={event} checkAgainst={checkAgainst} onEvent={onEvent} />
               ))}
             </ul>
           </section>
