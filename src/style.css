@@ -605,7 +605,7 @@ dialog > p {
   margin: 4px 0 10px;
 }
 
-.proposal .clash {
+.details + .clash {
   margin-bottom: 14px;
 }
 
@@ -737,10 +737,6 @@ form .switch {
 .clash {
   padding: 12px 14px;
   background: #f6b72b;
-}
-
-.clash + .details {
-  margin-top: 16px;
 }
 
 .clash ul {

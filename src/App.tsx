@@ -187,8 +187,8 @@ export function App() {
 
       {panel?.name === 'event' && (
         <Dialog key={panel.event.id} title={panel.event.title} onClose={closePanel}>
-          <Clashes events={clashesWith(panel.event, checkAgainst)} />
           <EventCard event={panel.event} />
+          <Clashes events={clashesWith(panel.event, checkAgainst)} />
           {isAdmin && (
             <AdminActions
               event={panel.event}
