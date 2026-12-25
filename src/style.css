@@ -126,6 +126,10 @@ button:disabled {
   --fill: #8cc4ee;
   --on-fill: #131c46;
 }
+.kind-party {
+  --fill: #7a3cae;
+  --on-fill: #fff;
+}
 
 .kind-family {
   --fill: #1c7348;
