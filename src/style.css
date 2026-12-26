@@ -785,6 +785,16 @@ textarea {
   border-top: 2px solid var(--rule);
 }
 
+.feedback-list div {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.feedback-list time {
+  display: block;
+  color: var(--faded);
+}
+
 .feedback-list p {
   margin: 4px 0 0;
 }

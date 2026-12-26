@@ -30,7 +30,7 @@ type Panel =
   | { name: 'form'; start: EventInput; editingId?: string; proposal?: Proposal }
   | { name: 'proposals' }
   | { name: 'feedback' }
-  | { name: 'sent'; emailed: boolean }
+  | { name: 'sent'; proposer: string; emailed: boolean }
   | { name: 'missing' }
 
 const PROPOSALS_HASH = '#proposals'
@@ -127,7 +127,7 @@ export function App() {
     else await api.propose(proposer, email, event)
     await refresh()
     if (isAdmin && !form.editingId) setAdded((count) => count + 1)
-    setPanel(isAdmin ? null : { name: 'sent', emailed: email !== '' })
+    setPanel(isAdmin ? null : { name: 'sent', proposer, emailed: email !== '' })
   }
 
   return (
@@ -274,7 +274,7 @@ export function App() {
               : "It will appear on the calendar once it's approved."}
           </p>
           <button type="button" class="primary" onClick={closePanel}>Done</button>
-          <FeedbackForm />
+          <FeedbackForm proposer={panel.proposer} />
         </Dialog>
       )}
 

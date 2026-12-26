@@ -38,8 +38,8 @@ signed out.
   It is a sender on a domain verified in Resend. They get one email with
   the answer, and with the reason if one was given for declining. The address
   is deleted when the proposal is answered.
-- **Feedback is stored without a name.** Friends can leave it after they send a
-  proposal, and only the admin can read it.
+- **Resolving feedback deletes it.** Friends can leave it, with their name, after
+  they send a proposal. Only the admin can read it.
 - **A failed email does not lose the proposal.** It stays in the admin list,
   and the Worker's logs record the failure.
 

@@ -11,7 +11,7 @@ const Face = ({ happy }: { happy: boolean }) => (
 
 const moodLabel = (happy: boolean) => (happy ? 'Good' : 'Not good')
 
-export function FeedbackForm() {
+export function FeedbackForm({ proposer }: { proposer: string }) {
   const [happy, setHappy] = useState<boolean | null>(null)
   const [note, setNote] = useState('')
   const [state, setState] = useState<'open' | 'sending' | 'sent'>('open')
@@ -23,7 +23,7 @@ export function FeedbackForm() {
     setState('sending')
     setError('')
     try {
-      await api.sendFeedback(happy, note)
+      await api.sendFeedback(proposer, happy, note)
       setState('sent')
     } catch (problem) {
       setError((problem as Error).message)
@@ -47,7 +47,7 @@ export function FeedbackForm() {
           <label>
             Note (optional)
             <textarea rows={2} maxLength={LIMITS.feedback} value={note} onInput={(e) => setNote(e.currentTarget.value)} />
-            <small>Dom won't see your name unless you add it.</small>
+            <small>Dom will see this is from {proposer}.</small>
           </label>
           {error && <p class="error" role="alert">{error}</p>}
           <button type="submit" disabled={state === 'sending'}>Send feedback</button>
@@ -64,27 +64,47 @@ export function FeedbackList() {
     api.loadFeedback().then(setList, (problem: Error) => setError(problem.message))
   }, [])
 
-  if (error) return <p class="error" role="alert">{error}</p>
-  if (!list) return <p>Loading…</p>
-  if (list.length === 0) return <p>No feedback yet. Friends can leave some after they suggest a plan.</p>
+  async function resolve(id: string) {
+    try {
+      await api.deleteFeedback(id)
+      setError('')
+      setList((old) => old!.filter((entry) => entry.id !== id))
+    } catch (problem) {
+      setError((problem as Error).message)
+    }
+  }
+
+  const problem = error && <p class="error" role="alert">{error}</p>
+  if (!list) return problem || <p>Loading…</p>
+  if (list.length === 0) return <p>Nothing to read. Friends can leave feedback after they suggest a plan.</p>
   const good = list.filter((entry) => entry.happy).length
   return (
     <>
+      {problem}
       <p>{good} good, {list.length - good} not good</p>
       <ul class="feedback-list">
-        {list.map(({ id, happy, note, createdAt }) => (
-          <li key={id}>
-            <Face happy={happy} />
-            <div>
-              <strong>{moodLabel(happy)}</strong>{' '}
-              <time dateTime={createdAt}>
-                {new Date(createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-              </time>
-              {note && <p class="notes">{note}</p>}
-            </div>
-          </li>
-        ))}
+        {list.map((entry) => <FeedbackEntry key={entry.id} entry={entry} onResolve={() => resolve(entry.id)} />)}
       </ul>
     </>
+  )
+}
+
+function FeedbackEntry({ entry, onResolve }: { entry: Feedback; onResolve(): Promise<void> }) {
+  const [confirming, setConfirming] = useState(false)
+  const { happy, name, note, createdAt } = entry
+  return (
+    <li>
+      <Face happy={happy} />
+      <div>
+        <strong>{moodLabel(happy)}</strong>{name && `, ${name}`}{' '}
+        <time dateTime={createdAt}>
+          {new Date(createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+        </time>
+        {note && <p class="notes">{note}</p>}
+      </div>
+      {confirming
+        ? <button type="button" class="danger" onClick={() => void onResolve()}>Delete it</button>
+        : <button type="button" onClick={() => setConfirming(true)}>Resolve</button>}
+    </li>
   )
 }

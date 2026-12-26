@@ -60,5 +60,6 @@ export const approve = (id: string, event: EventInput) =>
 export const decline = (id: string, reason: string) =>
   call('POST', `proposals/${id}/decline`, { reason })
 export const loadFeedback = () => call<Feedback[]>('GET', 'feedback')
-export const sendFeedback = (happy: boolean, feedback: string) =>
-  call('POST', 'feedback', { happy, feedback })
+export const sendFeedback = (proposer: string, happy: boolean, feedback: string) =>
+  call('POST', 'feedback', { proposer, happy, feedback })
+export const deleteFeedback = (id: string) => call('DELETE', `feedback/${id}`)
