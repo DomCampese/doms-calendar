@@ -64,27 +64,47 @@ export function FeedbackList() {
     api.loadFeedback().then(setList, (problem: Error) => setError(problem.message))
   }, [])
 
-  if (error) return <p class="error" role="alert">{error}</p>
-  if (!list) return <p>Loading…</p>
-  if (list.length === 0) return <p>No feedback yet. Friends can leave some after they suggest a plan.</p>
+  async function resolve(id: string) {
+    try {
+      await api.deleteFeedback(id)
+      setError('')
+      setList((old) => old!.filter((entry) => entry.id !== id))
+    } catch (problem) {
+      setError((problem as Error).message)
+    }
+  }
+
+  const problem = error && <p class="error" role="alert">{error}</p>
+  if (!list) return problem || <p>Loading…</p>
+  if (list.length === 0) return <p>Nothing to read. Friends can leave feedback after they suggest a plan.</p>
   const good = list.filter((entry) => entry.happy).length
   return (
     <>
+      {problem}
       <p>{good} good, {list.length - good} not good</p>
       <ul class="feedback-list">
-        {list.map(({ id, happy, note, createdAt }) => (
-          <li key={id}>
-            <Face happy={happy} />
-            <div>
-              <strong>{moodLabel(happy)}</strong>{' '}
-              <time dateTime={createdAt}>
-                {new Date(createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-              </time>
-              {note && <p class="notes">{note}</p>}
-            </div>
-          </li>
-        ))}
+        {list.map((entry) => <FeedbackEntry key={entry.id} entry={entry} onResolve={() => resolve(entry.id)} />)}
       </ul>
     </>
+  )
+}
+
+function FeedbackEntry({ entry, onResolve }: { entry: Feedback; onResolve(): Promise<void> }) {
+  const [confirming, setConfirming] = useState(false)
+  const { happy, note, createdAt } = entry
+  return (
+    <li>
+      <Face happy={happy} />
+      <div>
+        <strong>{moodLabel(happy)}</strong>{' '}
+        <time dateTime={createdAt}>
+          {new Date(createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+        </time>
+        {note && <p class="notes">{note}</p>}
+      </div>
+      {confirming
+        ? <button type="button" class="danger" onClick={() => void onResolve()}>Delete it</button>
+        : <button type="button" onClick={() => setConfirming(true)}>Resolve</button>}
+    </li>
   )
 }

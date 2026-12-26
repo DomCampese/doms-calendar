@@ -62,3 +62,4 @@ export const decline = (id: string, reason: string) =>
 export const loadFeedback = () => call<Feedback[]>('GET', 'feedback')
 export const sendFeedback = (happy: boolean, feedback: string) =>
   call('POST', 'feedback', { happy, feedback })
+export const deleteFeedback = (id: string) => call('DELETE', `feedback/${id}`)

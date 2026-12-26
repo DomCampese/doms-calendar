@@ -39,7 +39,7 @@ signed out.
   the answer, and with the reason if one was given for declining. The address
   is deleted when the proposal is answered.
 - **Feedback is stored without a name.** Friends can leave it after they send a
-  proposal, and only the admin can read it.
+  proposal. Only the admin can read it, and resolving it deletes it.
 - **A failed email does not lose the proposal.** It stays in the admin list,
   and the Worker's logs record the failure.
 

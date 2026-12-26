@@ -146,6 +146,15 @@ const ROUTES: Route[] = [
       return {}
     },
   },
+  {
+    method: 'DELETE',
+    path: /^\/api\/feedback\/([\w-]+)$/,
+    adminOnly: true,
+    async handle({ env, id }) {
+      await store.deleteFeedback(env.DB, id)
+      return {}
+    },
+  },
 ]
 
 async function answer(request: Request, env: Env, ctx: ExecutionContext) {

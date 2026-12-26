@@ -162,3 +162,6 @@ export const addFeedback = (db: D1Database, happy: boolean, note: string) =>
     .prepare('INSERT INTO feedback (id, created_at, happy, note) VALUES (?, ?, ?, ?)')
     .bind(crypto.randomUUID(), new Date().toISOString(), Number(happy), note)
     .run()
+
+export const deleteFeedback = (db: D1Database, id: string) =>
+  db.prepare('DELETE FROM feedback WHERE id = ?').bind(id).run()
