@@ -21,6 +21,8 @@ export class ApiError extends Error {
 }
 
 export const hasSession = () => localStorage.getItem(SESSION_KEY) !== null
+/** Read from the token, so the header is right before the calendar loads. The server checks it. */
+export const sessionRole = () => localStorage.getItem(SESSION_KEY)?.split('.')[0] as Role | undefined
 export const endSession = () => localStorage.removeItem(SESSION_KEY)
 
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {

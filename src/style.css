@@ -489,6 +489,40 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
+/* Sized like a plan with a title and one line under it. */
+.skeleton .agenda-row {
+  align-items: start;
+}
+
+.skeleton i {
+  height: 70px;
+  border-radius: 4px;
+  background: var(--rule);
+  animation: pulse 1.4s ease-in-out infinite alternate;
+}
+
+.skeleton i:first-child {
+  width: 40px;
+  height: 46px;
+}
+
+@keyframes pulse {
+  from { opacity: 0.35; }
+  to { opacity: 0.7; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton i {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
+/* The key would otherwise jump when the plans arrive. */
+.sheet[aria-busy='true'] footer {
+  visibility: hidden;
+}
+
 .overlap-badge {
   justify-self: start;
   margin-top: 6px;
