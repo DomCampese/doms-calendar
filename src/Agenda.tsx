@@ -1,4 +1,4 @@
-import { formatDate, formatTime } from '../shared/dates'
+import { formatDate, formatTime, isoDate } from '../shared/dates'
 import { clashesWith, describeWhen, isPrivate, lastShownDate, type CalendarEvent } from '../shared/events'
 import { Lock } from './Lock'
 import { barClass } from './MonthGrid'
@@ -48,6 +48,31 @@ export function AgendaRow({ event, events, onEvent }: RowProps) {
   )
 }
 
+function MonthHeading({ month }: { month: number }) {
+  const { ground, text } = POSTERS[month - 1]
+  return (
+    <h2 style={{ background: ground, color: text }}>
+      <PosterArt month={month} />
+      <span>{formatDate(isoDate(2000, month, 1), { month: 'long' })}</span>
+    </h2>
+  )
+}
+
+const SKELETON_ROWS = 6
+
+export function AgendaSkeleton({ month }: { month: number }) {
+  return (
+    <div class="agenda skeleton" aria-hidden="true">
+      <MonthHeading month={month} />
+      <ul>
+        {Array.from({ length: SKELETON_ROWS }, (_, i) => (
+          <li key={i} class="agenda-row"><i /><i /></li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 interface AgendaProps extends Omit<RowProps, 'event'> {
   today: string
 }
@@ -65,10 +90,7 @@ export function Agenda({ events, today, onEvent }: AgendaProps) {
         const month = Number(key.slice(5))
         return (
           <section key={key}>
-            <h2 style={{ background: POSTERS[month - 1].ground, color: POSTERS[month - 1].text }}>
-              <PosterArt month={month} />
-              <span>{formatDate(`${key}-01`, { month: 'long' })}</span>
-            </h2>
+            <MonthHeading month={month} />
             <ul>
               {monthEvents.map((event) => (
                 <AgendaRow key={event.id} event={event} events={events} onEvent={onEvent} />

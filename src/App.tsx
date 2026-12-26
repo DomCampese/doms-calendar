@@ -13,7 +13,7 @@ import {
 } from '../shared/events'
 import { monthOf, shiftMonth, shownOn } from '../shared/month'
 import * as api from './api'
-import { Agenda, AgendaRow } from './Agenda'
+import { Agenda, AgendaRow, AgendaSkeleton } from './Agenda'
 import { Dialog } from './Dialog'
 import { blankEvent, EventForm } from './EventForm'
 import { KIND_LABELS, LEGEND } from './kinds'
@@ -89,7 +89,7 @@ export function App() {
     }
   }, [signedIn, refresh])
 
-  const role = calendar?.role
+  const role = calendar?.role ?? api.sessionRole()
   useEffect(() => {
     if (!calendar) return
     const { hash } = location
@@ -165,7 +165,9 @@ export function App() {
           <MonthGrid month={month} today={today} events={events} onDay={(date) => setPanel({ name: 'day', date })} onEvent={openEvent} />
         </div>
         <div class="list-view">
-          {calendar && <Agenda events={events} today={today} onEvent={openEvent} />}
+          {calendar
+            ? <Agenda events={events} today={today} onEvent={openEvent} />
+            : !error && <AgendaSkeleton month={monthOf(today).month} />}
         </div>
         <footer>
           <ul class="legend">
