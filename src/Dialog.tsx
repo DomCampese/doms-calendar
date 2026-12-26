@@ -1,6 +1,5 @@
 import type { ComponentChildren } from 'preact'
 import { useEffect, useRef } from 'preact/hooks'
-import { blockPageDrag } from './blockPageDrag'
 
 interface Props {
   title: string
@@ -10,12 +9,7 @@ interface Props {
 
 export function Dialog({ title, onClose, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const dialog = ref.current
-    if (!dialog) return
-    dialog.showModal()
-    return blockPageDrag(dialog)
-  }, [])
+  useEffect(() => ref.current?.showModal(), [])
   return (
     <dialog ref={ref} aria-labelledby="dialog-title" onClose={onClose}>
       <header>
