@@ -724,6 +724,44 @@ textarea {
   text-underline-offset: 3px;
 }
 
+.confetti i {
+  position: fixed;
+  z-index: 2;
+  top: 45vh;
+  left: 50vw;
+  width: 9px;
+  height: 15px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .confetti i {
+    animation: burst 2s;
+  }
+}
+
+@keyframes burst {
+  from {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1);
+  }
+
+  25% {
+    transform: translate(calc(var(--x) * 0.8), var(--up)) rotate(calc(var(--turn) * 0.3));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+  }
+
+  80% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(var(--x), 60vh) rotate(var(--turn)) rotateX(var(--turn));
+  }
+}
+
 .face {
   width: 20px;
   flex: none;
