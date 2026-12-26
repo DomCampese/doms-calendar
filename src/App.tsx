@@ -14,6 +14,7 @@ import {
 import { monthOf, shiftMonth, shownOn } from '../shared/month'
 import * as api from './api'
 import { Agenda, AgendaRow, AgendaSkeleton } from './Agenda'
+import { Confetti } from './Confetti'
 import { Dialog } from './Dialog'
 import { blankEvent, EventForm } from './EventForm'
 import { FeedbackForm, FeedbackList } from './Feedback'
@@ -261,6 +262,7 @@ export function App() {
 
       {panel?.name === 'sent' && (
         <Dialog key="sent" title="Sent to Dom" onClose={closePanel}>
+          <Confetti />
           <p>
             {panel.emailed
               ? "You'll get an email when Dom accepts or declines it. If it's accepted, it also shows up on the calendar."
