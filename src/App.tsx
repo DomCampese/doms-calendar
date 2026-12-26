@@ -59,6 +59,8 @@ export function App() {
   const [calendar, setCalendar] = useState<api.Calendar | null>(null)
   const [error, setError] = useState('')
   const [panel, setPanel] = useState<Panel | null>(null)
+  /** How many plans the admin has added. Each one restarts the confetti. */
+  const [added, setAdded] = useState(0)
   const closePanel = () => setPanel(null)
 
   const signOut = useCallback(() => {
@@ -124,6 +126,7 @@ export function App() {
     else if (isAdmin) await api.addEvent(event)
     else await api.propose(proposer, email, event)
     await refresh()
+    if (isAdmin && !form.editingId) setAdded((count) => count + 1)
     setPanel(isAdmin ? null : { name: 'sent', emailed: email !== '' })
   }
 
@@ -182,6 +185,8 @@ export function App() {
           </ul>
         </footer>
       </main>
+
+      {added > 0 && <Confetti key={added} />}
 
       {panel?.name === 'day' && (
         <Dialog key={panel.date} title={formatDate(panel.date, { weekday: 'long', month: 'long', day: 'numeric' })} onClose={closePanel}>
