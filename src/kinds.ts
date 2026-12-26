@@ -1,9 +1,9 @@
-import type { CalendarEvent, Kind } from '../shared/events'
+import { KINDS, type CalendarEvent } from '../shared/events'
 
 export const KIND_LABELS: Record<CalendarEvent['kind'], string> = {
+  hangout: 'Hangout',
   trip: 'Trip',
   out: 'Going out',
-  hangout: 'Hangout',
   party: 'Party',
   family: 'Family',
   work: 'Work',
@@ -11,5 +11,4 @@ export const KIND_LABELS: Record<CalendarEvent['kind'], string> = {
   busy: 'Busy',
 }
 
-export const LEGEND: CalendarEvent['kind'][] = ['trip', 'out', 'hangout', 'party', 'family', 'work', 'other', 'busy']
-export const DEFAULT_KIND: Kind = 'hangout'
+export const LEGEND: CalendarEvent['kind'][] = [...KINDS, 'busy']
