@@ -1110,6 +1110,24 @@ form .switch {
   }
 }
 
+/* The admin has more links than fit beside the title. */
+@media (max-width: 1320px) {
+  .top:has(.admin-tag) h1 {
+    width: 100%;
+  }
+
+  .top:has(.admin-tag) .primary {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 1000px) {
+  .top .plain {
+    padding-inline: 0;
+    margin-inline: 6px;
+  }
+}
+
 @media (max-width: 760px) {
   .views,
   .page .month-view {
@@ -1138,8 +1156,7 @@ form .switch {
   }
 
   .top .plain {
-    padding-inline: 0;
-    margin-right: 12px;
+    margin-inline: 0 12px;
   }
 
   .banner {
