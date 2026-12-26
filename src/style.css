@@ -46,6 +46,7 @@ ul {
 
 button,
 input,
+select,
 textarea {
   font: inherit;
   color: inherit;
@@ -661,6 +662,7 @@ form label {
 }
 
 input:not([type='checkbox'], [type='radio']),
+select,
 textarea {
   width: 100%;
   min-height: 46px;
@@ -680,6 +682,12 @@ input:is([type='date'], [type='time']) {
 
 ::-webkit-date-and-time-value {
   text-align: left;
+}
+
+select {
+  padding-right: 40px;
+  appearance: none;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23131c46' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center / 12px;
 }
 
 textarea {
@@ -744,9 +752,22 @@ legend {
   font-weight: 700;
 }
 
-.people {
-  --fill: var(--ink);
-  --on-fill: var(--paper);
+.picked {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  overflow-wrap: anywhere;
+}
+
+.picked svg {
+  width: 12px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
 }
 
 .add-person {
@@ -769,7 +790,6 @@ legend {
   min-height: 44px;
   padding: 0 11px;
   align-items: center;
-  overflow-wrap: anywhere;
   border: 2px solid var(--fill);
   border-radius: 4px;
   cursor: pointer;

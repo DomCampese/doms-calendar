@@ -1,7 +1,7 @@
 import type { EventDetails, When } from './events'
 
-/** People are stored as text, with a comma between names. Older plans also used + and &. */
-export const SEPARATOR = /[,+&]/
+/** People are stored as text, with a comma between names. Older plans also used +, & and "and". */
+export const SEPARATOR = /[,+&]|\sand\s/i
 
 type Plan = Pick<EventDetails & When, 'people' | 'startDate'>
 
@@ -15,19 +15,12 @@ export function splitPeople(text: string) {
 
 export const joinPeople = (names: string[]) => names.join(', ')
 
-/** The people in the most plans, most frequent first, spelled as in their latest plan. */
-export function usualPeople(plans: Plan[], limit: number) {
-  const people = new Map<string, { name: string; plans: number }>()
-  for (const plan of plans.toSorted((a, b) => b.startDate.localeCompare(a.startDate))) {
-    for (const name of splitPeople(plan.people)) {
-      if (samePerson(name, 'others')) continue
-      const person = people.get(name.toLowerCase()) ?? { name, plans: 0 }
-      person.plans++
-      people.set(name.toLowerCase(), person)
-    }
+/** Everyone in the plans, from A to Z, spelled as in their latest plan. */
+export function everyone(plans: Plan[]) {
+  const spelling = new Map<string, string>()
+  for (const plan of plans.toSorted((a, b) => a.startDate.localeCompare(b.startDate))) {
+    for (const name of splitPeople(plan.people)) spelling.set(name.toLowerCase(), name)
   }
-  return [...people.values()]
-    .sort((a, b) => b.plans - a.plans)
-    .slice(0, limit)
-    .map(({ name }) => name)
+  spelling.delete('others')
+  return [...spelling.values()].sort((a, b) => a.localeCompare(b))
 }
