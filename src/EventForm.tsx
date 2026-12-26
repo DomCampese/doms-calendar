@@ -10,7 +10,7 @@ import {
   type Role,
 } from '../shared/events'
 import { movedEndDate, rollPastMidnight } from './formDates'
-import { DEFAULT_KIND, KIND_LABELS } from './kinds'
+import { KIND_LABELS } from './kinds'
 
 const PROPOSER_KEY = 'doms-calendar-name'
 const EMAIL_KEY = 'doms-calendar-email'
@@ -28,7 +28,7 @@ interface Props {
 
 export const blankEvent = (date: string): EventInput => ({
   title: '',
-  kind: DEFAULT_KIND,
+  kind: KINDS[0],
   startDate: date,
   endDate: date,
   startTime: '19:00',

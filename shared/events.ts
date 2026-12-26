@@ -1,6 +1,7 @@
 import { addDays, daysBetween, formatDate, formatTime, isDate, isTime } from './dates'
 
-export const KINDS = ['trip', 'out', 'hangout', 'party', 'family', 'work', 'other'] as const
+/** In the order they are shown. New plans start as the first. */
+export const KINDS = ['hangout', 'trip', 'out', 'party', 'family', 'work', 'other'] as const
 export type Kind = (typeof KINDS)[number]
 
 /** Dates and times are wall-clock values where the event happens, with no time zone. */
