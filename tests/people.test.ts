@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { splitPeople, usualPeople } from '../shared/people'
+import { everyone, splitPeople } from '../shared/people'
 
 it('splits names, each once', () => {
   expect(splitPeople('Mom & Dad')).toEqual(['Mom', 'Dad'])
@@ -7,12 +7,11 @@ it('splits names, each once', () => {
   expect(splitPeople('')).toEqual([])
 })
 
-it('lists the most frequent people from A to Z, spelled as in their latest plan', () => {
+it('lists everyone from A to Z, spelled as in their latest plan', () => {
   const plans = [
+    { people: 'Joe and Auna + others', startDate: '2026-03-01' },
     { people: 'joe, Sam', startDate: '2026-01-01' },
-    { people: 'Joe + Auna + others', startDate: '2026-03-01' },
     { people: '', startDate: '2026-04-01' },
   ]
-  expect(usualPeople(plans, 8)).toEqual(['Auna', 'Joe', 'Sam'])
-  expect(usualPeople(plans, 1)).toEqual(['Joe'])
+  expect(everyone(plans)).toEqual(['Auna', 'Joe', 'Sam'])
 })
