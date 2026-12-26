@@ -46,7 +46,6 @@ ul {
 
 button,
 input,
-select,
 textarea {
   font: inherit;
   color: inherit;
@@ -662,7 +661,6 @@ form label {
 }
 
 input:not([type='checkbox'], [type='radio']),
-select,
 textarea {
   width: 100%;
   min-height: 46px;
@@ -682,12 +680,6 @@ input:is([type='date'], [type='time']) {
 
 ::-webkit-date-and-time-value {
   text-align: left;
-}
-
-select {
-  padding-right: 40px;
-  appearance: none;
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23131c46' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center / 12px;
 }
 
 textarea {
@@ -826,14 +818,35 @@ legend {
   stroke-width: 3;
 }
 
-.add-person {
-  display: flex;
+.search {
+  position: relative;
   flex: 1 0 100%;
-  gap: 8px;
 }
 
-.add-person input {
-  flex: 1;
+.search ul {
+  position: absolute;
+  z-index: 1;
+  inset: calc(100% + 4px) 0 auto;
+  max-height: 224px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: #fff;
+  list-style: none;
+}
+
+.search li {
+  padding: 10px 11px;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.search li:is([aria-selected='true'], :hover) {
+  background: var(--rule);
 }
 
 .chip input {
