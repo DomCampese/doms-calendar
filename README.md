@@ -31,15 +31,15 @@ signed out.
 - **An event that ends by 6am is drawn on the evening before.** It does not
   count as overlapping an all-day plan on the morning it ends.
 - **Ten wrong passwords in 15 minutes block an address.** Each address can
-  send ten proposals and ten pieces of feedback an hour.
+  send ten proposals and ten ideas an hour.
 - **Resend's shared sender delivers only to the Resend account's own
   address.** Proposal emails use it, so `NOTIFY_EMAIL` must be that address.
 - **Friends can leave an email address once the `EMAIL_FROM` secret is set.**
   It is a sender on a domain verified in Resend. They get one email with
   the answer, and with the reason if one was given for declining. The address
   is deleted when the proposal is answered.
-- **Feedback is stored without a name.** Friends can leave it after they send a
-  proposal. Only the admin can read it, and resolving it deletes it.
+- **Ideas for the calendar are stored without a name.** Friends can send one after
+  a proposal. Only the admin can read them, and resolving one deletes it.
 - **A failed email does not lose the proposal.** It stays in the admin list,
   and the Worker's logs record the failure.
 

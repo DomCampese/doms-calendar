@@ -733,51 +733,26 @@ textarea {
   pointer-events: none;
 }
 
-.face {
-  width: 20px;
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-
-.feedback {
+.idea {
   margin-top: 22px;
   padding-top: 12px;
   border-top: 2px solid var(--rule);
 }
 
-.moods {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+.idea .plain {
+  padding: 0;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.moods span {
-  flex: 1 0 100%;
-}
-
-.moods button {
-  display: flex;
-  padding: 0 10px;
-  align-items: center;
-  gap: 6px;
-  border-color: var(--rule);
-}
-
-.moods [aria-pressed='true'] {
-  border-color: currentColor;
-}
-
-.feedback-list {
+.ideas {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.feedback-list li {
+.ideas li {
   display: flex;
   align-items: start;
   padding: 12px 0;
@@ -785,18 +760,18 @@ textarea {
   border-top: 2px solid var(--rule);
 }
 
-.feedback-list div {
+.ideas div {
   flex: 1;
   overflow-wrap: anywhere;
 }
 
-.feedback-list time {
+.ideas time {
   display: block;
   color: var(--faded);
 }
 
-.feedback-list p {
-  margin: 4px 0 0;
+.ideas p {
+  margin: 0;
 }
 
 .pair {

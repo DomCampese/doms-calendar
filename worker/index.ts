@@ -30,7 +30,7 @@ interface Route {
 
 const WRONG_PASSWORDS = { limit: 10, windowMinutes: 15 }
 const PROPOSALS = { limit: 10, windowMinutes: 60 }
-const FEEDBACK = { limit: 10, windowMinutes: 60 }
+const IDEAS = { limit: 10, windowMinutes: 60 }
 
 const alreadyAnswered = () => new HttpError(409, 'That proposal was already answered.')
 
@@ -129,29 +129,27 @@ const ROUTES: Route[] = [
   },
   {
     method: 'GET',
-    path: /^\/api\/feedback$/,
+    path: /^\/api\/ideas$/,
     adminOnly: true,
-    handle: ({ env }) => store.listFeedback(env.DB),
+    handle: ({ env }) => store.listIdeas(env.DB),
   },
   {
     method: 'POST',
-    path: /^\/api\/feedback$/,
+    path: /^\/api\/ideas$/,
     adminOnly: false,
     async handle({ request, env }) {
-      const body = await readBody(request)
-      if (typeof body.happy !== 'boolean') throw new InvalidInput('Pick good or not good.')
-      const note = readText(body, 'feedback', 'The note')
-      await takeHit(request, env.DB, 'feedback', FEEDBACK.limit, FEEDBACK.windowMinutes)
-      await store.addFeedback(env.DB, body.happy, note)
+      const text = readText(await readBody(request), 'idea', 'Your idea', true)
+      await takeHit(request, env.DB, 'idea', IDEAS.limit, IDEAS.windowMinutes)
+      await store.addIdea(env.DB, text)
       return {}
     },
   },
   {
     method: 'DELETE',
-    path: /^\/api\/feedback\/([\w-]+)$/,
+    path: /^\/api\/ideas\/([\w-]+)$/,
     adminOnly: true,
     async handle({ env, id }) {
-      await store.deleteFeedback(env.DB, id)
+      await store.deleteIdea(env.DB, id)
       return {}
     },
   },

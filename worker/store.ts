@@ -1,4 +1,4 @@
-import type { CalendarEvent, EventInput, Feedback, Kind, Proposal } from '../shared/events'
+import type { CalendarEvent, EventInput, Idea, Kind, Proposal } from '../shared/events'
 
 interface PlanRow {
   id: string
@@ -138,30 +138,24 @@ export async function declineProposal(db: D1Database, id: string) {
   return declined.meta.changes > 0 ? proposalFrom(asked.results[0]) : null
 }
 
-interface FeedbackRow {
+interface IdeaRow {
   id: string
   created_at: string
-  happy: number
-  note: string
+  text: string
 }
 
-export async function listFeedback(db: D1Database): Promise<Feedback[]> {
+export async function listIdeas(db: D1Database): Promise<Idea[]> {
   const { results } = await db
-    .prepare('SELECT * FROM feedback ORDER BY created_at DESC')
-    .all<FeedbackRow>()
-  return results.map(({ id, created_at, happy, note }) => ({
-    id,
-    createdAt: created_at,
-    happy: happy === 1,
-    note,
-  }))
+    .prepare('SELECT * FROM ideas ORDER BY created_at DESC')
+    .all<IdeaRow>()
+  return results.map(({ id, created_at, text }) => ({ id, createdAt: created_at, text }))
 }
 
-export const addFeedback = (db: D1Database, happy: boolean, note: string) =>
+export const addIdea = (db: D1Database, text: string) =>
   db
-    .prepare('INSERT INTO feedback (id, created_at, happy, note) VALUES (?, ?, ?, ?)')
-    .bind(crypto.randomUUID(), new Date().toISOString(), Number(happy), note)
+    .prepare('INSERT INTO ideas (id, created_at, text) VALUES (?, ?, ?)')
+    .bind(crypto.randomUUID(), new Date().toISOString(), text)
     .run()
 
-export const deleteFeedback = (db: D1Database, id: string) =>
-  db.prepare('DELETE FROM feedback WHERE id = ?').bind(id).run()
+export const deleteIdea = (db: D1Database, id: string) =>
+  db.prepare('DELETE FROM ideas WHERE id = ?').bind(id).run()
