@@ -765,7 +765,7 @@ textarea {
   overflow-wrap: anywhere;
 }
 
-.ideas time {
+.ideas small {
   display: block;
   color: var(--faded);
 }

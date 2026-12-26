@@ -138,9 +138,11 @@ const ROUTES: Route[] = [
     path: /^\/api\/ideas$/,
     adminOnly: false,
     async handle({ request, env }) {
-      const text = readText(await readBody(request), 'idea', 'Your idea', true)
+      const body = await readBody(request)
+      const name = readText(body, 'proposer', 'Your name', true)
+      const text = readText(body, 'idea', 'Your idea', true)
       await takeHit(request, env.DB, 'idea', IDEAS.limit, IDEAS.windowMinutes)
-      await store.addIdea(env.DB, text)
+      await store.addIdea(env.DB, name, text)
       return {}
     },
   },

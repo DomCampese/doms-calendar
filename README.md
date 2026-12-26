@@ -38,8 +38,8 @@ signed out.
   It is a sender on a domain verified in Resend. They get one email with
   the answer, and with the reason if one was given for declining. The address
   is deleted when the proposal is answered.
-- **Ideas for the calendar are stored without a name.** Friends can send one after
-  a proposal. Only the admin can read them, and resolving one deletes it.
+- **Resolving an idea for the calendar deletes it.** Friends can send one, with
+  their name, after a proposal. Only the admin can read them.
 - **A failed email does not lose the proposal.** It stays in the admin list,
   and the Worker's logs record the failure.
 

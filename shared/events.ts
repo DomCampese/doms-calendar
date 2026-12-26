@@ -45,10 +45,12 @@ export type Role = 'admin' | 'viewer'
 
 export const LIMITS = { title: 120, people: 200, place: 200, notes: 2000, proposer: 60, email: 254, reason: 500, idea: 1000 }
 
-/** A friend's idea for the calendar. It is stored without a name. */
+/** A friend's idea for the calendar. */
 export interface Idea {
   id: string
   createdAt: string
+  /** Empty for the oldest ideas, which were left without a name. */
+  name: string
   text: string
 }
 

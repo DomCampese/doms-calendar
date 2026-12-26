@@ -141,6 +141,7 @@ export async function declineProposal(db: D1Database, id: string) {
 interface IdeaRow {
   id: string
   created_at: string
+  name: string
   text: string
 }
 
@@ -148,13 +149,13 @@ export async function listIdeas(db: D1Database): Promise<Idea[]> {
   const { results } = await db
     .prepare('SELECT * FROM ideas ORDER BY created_at DESC')
     .all<IdeaRow>()
-  return results.map(({ id, created_at, text }) => ({ id, createdAt: created_at, text }))
+  return results.map(({ id, created_at, name, text }) => ({ id, createdAt: created_at, name, text }))
 }
 
-export const addIdea = (db: D1Database, text: string) =>
+export const addIdea = (db: D1Database, name: string, text: string) =>
   db
-    .prepare('INSERT INTO ideas (id, created_at, text) VALUES (?, ?, ?)')
-    .bind(crypto.randomUUID(), new Date().toISOString(), text)
+    .prepare('INSERT INTO ideas (id, created_at, name, text) VALUES (?, ?, ?, ?)')
+    .bind(crypto.randomUUID(), new Date().toISOString(), name, text)
     .run()
 
 export const deleteIdea = (db: D1Database, id: string) =>

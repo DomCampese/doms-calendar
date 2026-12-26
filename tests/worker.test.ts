@@ -252,13 +252,13 @@ it('refuses oversized bodies', async () => {
 
 it('takes ideas from friends, and only the admin can read and delete them', async () => {
   const [friend, admin] = [await logIn('test-view'), await logIn('test-admin')]
-  await call('POST', 'ideas', { token: friend, body: { idea: ' Dark mode\nplease ' } })
-  await call('POST', 'ideas', { token: friend, body: { idea: 'Photos' } })
+  await call('POST', 'ideas', { token: friend, body: { proposer: 'Rita', idea: ' Dark mode\nplease ' } })
+  await call('POST', 'ideas', { token: friend, body: { proposer: 'Joe', idea: 'Photos' } })
   const read = async () => (await call('GET', 'ideas', { token: admin })).json<Idea[]>()
 
   expect((await call('GET', 'ideas', { token: friend })).status).toBe(403)
   const list = await read()
-  expect(list.map((idea) => idea.text).sort()).toEqual(['Dark mode\nplease', 'Photos'])
+  expect(list.map(({ name, text }) => [name, text]).sort()).toEqual([['Joe', 'Photos'], ['Rita', 'Dark mode\nplease']])
 
   const { id } = list.find((idea) => idea.text === 'Photos')!
   expect((await call('DELETE', `ideas/${id}`, { token: friend })).status).toBe(403)
@@ -267,9 +267,10 @@ it('takes ideas from friends, and only the admin can read and delete them', asyn
   expect((await read()).map((idea) => idea.text)).toEqual(['Dark mode\nplease'])
 })
 
-it('refuses an idea that is empty, too long, or without the password', async () => {
+it('refuses an idea that is empty, too long, without a name, or without the password', async () => {
   const token = await logIn('test-view')
-  expect((await call('POST', 'ideas', { token, body: { idea: ' ' } })).status).toBe(400)
-  expect((await call('POST', 'ideas', { token, body: { idea: 'x'.repeat(1001) } })).status).toBe(400)
-  expect((await call('POST', 'ideas', { body: { idea: 'Photos' } })).status).toBe(401)
+  expect((await call('POST', 'ideas', { token, body: { proposer: 'Rita', idea: ' ' } })).status).toBe(400)
+  expect((await call('POST', 'ideas', { token, body: { proposer: 'Rita', idea: 'x'.repeat(1001) } })).status).toBe(400)
+  expect((await call('POST', 'ideas', { token, body: { idea: 'Photos' } })).status).toBe(400)
+  expect((await call('POST', 'ideas', { body: { proposer: 'Rita', idea: 'Photos' } })).status).toBe(401)
 })

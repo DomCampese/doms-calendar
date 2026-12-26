@@ -60,5 +60,5 @@ export const approve = (id: string, event: EventInput) =>
 export const decline = (id: string, reason: string) =>
   call('POST', `proposals/${id}/decline`, { reason })
 export const loadIdeas = () => call<Idea[]>('GET', 'ideas')
-export const sendIdea = (idea: string) => call('POST', 'ideas', { idea })
+export const sendIdea = (proposer: string, idea: string) => call('POST', 'ideas', { proposer, idea })
 export const deleteIdea = (id: string) => call('DELETE', `ideas/${id}`)

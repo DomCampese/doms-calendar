@@ -4,7 +4,7 @@ import * as api from './api'
 
 const focus = (box: HTMLTextAreaElement | null) => box?.focus()
 
-export function IdeaForm() {
+export function IdeaForm({ proposer }: { proposer: string }) {
   const [text, setText] = useState('')
   const [state, setState] = useState<'closed' | 'open' | 'sending' | 'sent'>('closed')
   const [error, setError] = useState('')
@@ -14,7 +14,7 @@ export function IdeaForm() {
     setState('sending')
     setError('')
     try {
-      await api.sendIdea(text)
+      await api.sendIdea(proposer, text)
       setState('sent')
     } catch (problem) {
       setError((problem as Error).message)
@@ -35,7 +35,7 @@ export function IdeaForm() {
       <label>
         Your idea for the calendar
         <textarea ref={focus} rows={3} required maxLength={LIMITS.idea} value={text} onInput={(e) => setText(e.currentTarget.value)} />
-        <small>Dom won't see your name unless you add it.</small>
+        <small>Dom will see this is from {proposer}.</small>
       </label>
       {error && <p class="error" role="alert">{error}</p>}
       <button type="submit" disabled={state === 'sending'}>Send idea</button>
@@ -73,15 +73,18 @@ export function IdeaList() {
   )
 }
 
-function IdeaRow({ idea: { text, createdAt }, onResolve }: { idea: Idea; onResolve(): Promise<void> }) {
+function IdeaRow({ idea: { name, text, createdAt }, onResolve }: { idea: Idea; onResolve(): Promise<void> }) {
   const [confirming, setConfirming] = useState(false)
   return (
     <li>
       <div>
         <p class="notes">{text}</p>
-        <time dateTime={createdAt}>
-          {new Date(createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-        </time>
+        <small>
+          {name && `${name}, `}
+          <time dateTime={createdAt}>
+            {new Date(createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+          </time>
+        </small>
       </div>
       {confirming
         ? <button type="button" class="danger" onClick={() => void onResolve()}>Delete it</button>
