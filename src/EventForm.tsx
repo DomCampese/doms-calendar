@@ -9,8 +9,10 @@ import {
   type EventInput,
   type Role,
 } from '../shared/events'
+import { joinPeople, splitPeople } from '../shared/people'
 import { movedEndDate, rollPastMidnight } from './formDates'
 import { KIND_LABELS } from './kinds'
+import { PeopleField } from './PeopleField'
 
 const PROPOSER_KEY = 'doms-calendar-name'
 const EMAIL_KEY = 'doms-calendar-email'
@@ -44,6 +46,7 @@ export function EventForm({ role, start, events, editingId, asksForEmail, submit
   const [event, setEvent] = useState(start)
   const [proposer, setProposer] = useState(localStorage.getItem(PROPOSER_KEY) ?? '')
   const [email, setEmail] = useState(localStorage.getItem(EMAIL_KEY) ?? '')
+  const [person, setPerson] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const isAdmin = role === 'admin'
@@ -69,7 +72,8 @@ export function EventForm({ role, start, events, editingId, asksForEmail, submit
     if (!isAdmin) localStorage.setItem(PROPOSER_KEY, proposer)
     if (asksForEmail) localStorage.setItem(EMAIL_KEY, email)
     try {
-      await onSubmit(final, proposer, asksForEmail ? email : '')
+      const people = person.trim() ? joinPeople(splitPeople(`${final.people}, ${person}`)) : final.people
+      await onSubmit({ ...final, people }, proposer, asksForEmail ? email : '')
     } catch (problem) {
       setError((problem as Error).message)
       setSaving(false)
@@ -147,16 +151,11 @@ export function EventForm({ role, start, events, editingId, asksForEmail, submit
           </ul>
         </div>
       )}
-      <div class="pair">
-        <label>
-          With
-          <input id="people" maxLength={LIMITS.people} value={event.people} onInput={(e) => change({ people: e.currentTarget.value })} />
-        </label>
-        <label>
-          Where
-          <input id="place" maxLength={LIMITS.place} value={event.place} onInput={(e) => change({ place: e.currentTarget.value })} />
-        </label>
-      </div>
+      <PeopleField people={event.people} typed={person} events={events} onChange={(people) => change({ people })} onType={setPerson} />
+      <label>
+        Where
+        <input id="place" maxLength={LIMITS.place} value={event.place} onInput={(e) => change({ place: e.currentTarget.value })} />
+      </label>
       <label>
         Notes
         <textarea id="notes" rows={2} maxLength={LIMITS.notes} value={event.notes} onInput={(e) => change({ notes: e.currentTarget.value })} />

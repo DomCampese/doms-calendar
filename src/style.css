@@ -744,6 +744,21 @@ legend {
   font-weight: 700;
 }
 
+.people {
+  --fill: var(--ink);
+  --on-fill: var(--paper);
+}
+
+.add-person {
+  display: flex;
+  flex: 1 0 100%;
+  gap: 8px;
+}
+
+.add-person input {
+  flex: 1;
+}
+
 .chip input {
   position: absolute;
   opacity: 0;
@@ -754,6 +769,7 @@ legend {
   min-height: 44px;
   padding: 0 11px;
   align-items: center;
+  overflow-wrap: anywhere;
   border: 2px solid var(--fill);
   border-radius: 4px;
   cursor: pointer;
