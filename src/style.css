@@ -489,13 +489,13 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
-/* Sized like a plan with a title and one line under it. */
+/* Sized like a plan with three lines of text, which is typical on a phone. */
 .skeleton .agenda-row {
   align-items: start;
 }
 
 .skeleton i {
-  height: 70px;
+  height: 92px;
   border-radius: 4px;
   background: var(--rule);
   animation: pulse 1.4s ease-in-out infinite alternate;
