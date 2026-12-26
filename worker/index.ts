@@ -140,10 +140,9 @@ const ROUTES: Route[] = [
     async handle({ request, env }) {
       const body = await readBody(request)
       if (typeof body.happy !== 'boolean') throw new InvalidInput('Pick good or not good.')
-      const name = readText(body, 'proposer', 'Your name')
       const note = readText(body, 'feedback', 'The note')
       await takeHit(request, env.DB, 'feedback', FEEDBACK.limit, FEEDBACK.windowMinutes)
-      await store.addFeedback(env.DB, name, body.happy, note)
+      await store.addFeedback(env.DB, body.happy, note)
       return {}
     },
   },

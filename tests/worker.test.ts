@@ -253,21 +253,21 @@ it('refuses oversized bodies', async () => {
 it('takes feedback from friends, and only the admin can read and delete it', async () => {
   const [friend, admin] = [await logIn('test-view'), await logIn('test-admin')]
   await call('POST', 'feedback', { token: friend, body: { happy: true, feedback: '' } })
-  await call('POST', 'feedback', { token: friend, body: { proposer: 'Rita', happy: false, feedback: ' Too many taps\nto add Sam ' } })
+  await call('POST', 'feedback', { token: friend, body: { happy: false, feedback: ' Too many taps\nto add Sam ' } })
   const read = async () => (await call('GET', 'feedback', { token: admin })).json<Feedback[]>()
 
   expect((await call('GET', 'feedback', { token: friend })).status).toBe(403)
   const list = await read()
-  expect(list.map(({ name, happy, note }) => [name, happy, note]).sort()).toEqual([
-    ['', true, ''],
-    ['Rita', false, 'Too many taps\nto add Sam'],
+  expect(list.map(({ happy, note }) => [happy, note]).sort()).toEqual([
+    [false, 'Too many taps\nto add Sam'],
+    [true, ''],
   ])
 
-  const { id } = list.find((entry) => entry.name === 'Rita')!
+  const { id } = list.find((entry) => !entry.happy)!
   expect((await call('DELETE', `feedback/${id}`, { token: friend })).status).toBe(403)
   expect(await read()).toHaveLength(2)
   await call('DELETE', `feedback/${id}`, { token: admin })
-  expect((await read()).map((entry) => entry.name)).toEqual([''])
+  expect((await read()).map((entry) => entry.happy)).toEqual([true])
 })
 
 it('refuses feedback that is not good or bad, too long, or without the password', async () => {

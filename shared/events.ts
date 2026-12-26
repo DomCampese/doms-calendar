@@ -45,12 +45,10 @@ export type Role = 'admin' | 'viewer'
 
 export const LIMITS = { title: 120, people: 200, place: 200, notes: 2000, proposer: 60, email: 254, reason: 500, feedback: 1000 }
 
-/** What a friend thought of the calendar. */
+/** What a friend thought of the calendar. It is stored without a name. */
 export interface Feedback {
   id: string
   createdAt: string
-  /** Empty for the oldest feedback, which was left without a name. */
-  name: string
   happy: boolean
   note: string
 }

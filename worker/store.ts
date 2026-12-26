@@ -141,7 +141,6 @@ export async function declineProposal(db: D1Database, id: string) {
 interface FeedbackRow {
   id: string
   created_at: string
-  name: string
   happy: number
   note: string
 }
@@ -150,19 +149,18 @@ export async function listFeedback(db: D1Database): Promise<Feedback[]> {
   const { results } = await db
     .prepare('SELECT * FROM feedback ORDER BY created_at DESC')
     .all<FeedbackRow>()
-  return results.map(({ id, created_at, name, happy, note }) => ({
+  return results.map(({ id, created_at, happy, note }) => ({
     id,
     createdAt: created_at,
-    name,
     happy: happy === 1,
     note,
   }))
 }
 
-export const addFeedback = (db: D1Database, name: string, happy: boolean, note: string) =>
+export const addFeedback = (db: D1Database, happy: boolean, note: string) =>
   db
-    .prepare('INSERT INTO feedback (id, created_at, name, happy, note) VALUES (?, ?, ?, ?, ?)')
-    .bind(crypto.randomUUID(), new Date().toISOString(), name, Number(happy), note)
+    .prepare('INSERT INTO feedback (id, created_at, happy, note) VALUES (?, ?, ?, ?)')
+    .bind(crypto.randomUUID(), new Date().toISOString(), Number(happy), note)
     .run()
 
 export const deleteFeedback = (db: D1Database, id: string) =>

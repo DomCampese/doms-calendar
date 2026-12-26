@@ -11,7 +11,7 @@ const Face = ({ happy }: { happy: boolean }) => (
 
 const moodLabel = (happy: boolean) => (happy ? 'Good' : 'Not good')
 
-export function FeedbackForm({ proposer }: { proposer: string }) {
+export function FeedbackForm() {
   const [happy, setHappy] = useState<boolean | null>(null)
   const [note, setNote] = useState('')
   const [state, setState] = useState<'open' | 'sending' | 'sent'>('open')
@@ -23,7 +23,7 @@ export function FeedbackForm({ proposer }: { proposer: string }) {
     setState('sending')
     setError('')
     try {
-      await api.sendFeedback(proposer, happy, note)
+      await api.sendFeedback(happy, note)
       setState('sent')
     } catch (problem) {
       setError((problem as Error).message)
@@ -47,7 +47,7 @@ export function FeedbackForm({ proposer }: { proposer: string }) {
           <label>
             Note (optional)
             <textarea rows={2} maxLength={LIMITS.feedback} value={note} onInput={(e) => setNote(e.currentTarget.value)} />
-            <small>Dom will see this is from {proposer}.</small>
+            <small>Dom won't see your name unless you add it.</small>
           </label>
           {error && <p class="error" role="alert">{error}</p>}
           <button type="submit" disabled={state === 'sending'}>Send feedback</button>
@@ -91,12 +91,12 @@ export function FeedbackList() {
 
 function FeedbackEntry({ entry, onResolve }: { entry: Feedback; onResolve(): Promise<void> }) {
   const [confirming, setConfirming] = useState(false)
-  const { happy, name, note, createdAt } = entry
+  const { happy, note, createdAt } = entry
   return (
     <li>
       <Face happy={happy} />
       <div>
-        <strong>{moodLabel(happy)}</strong>{name && `, ${name}`}{' '}
+        <strong>{moodLabel(happy)}</strong>{' '}
         <time dateTime={createdAt}>
           {new Date(createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
         </time>
