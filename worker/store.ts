@@ -1,4 +1,4 @@
-import type { CalendarEvent, EventInput, Kind, Proposal } from '../shared/events'
+import type { CalendarEvent, EventInput, Feedback, Kind, Proposal } from '../shared/events'
 
 interface PlanRow {
   id: string
@@ -137,3 +137,28 @@ export async function declineProposal(db: D1Database, id: string) {
   ])
   return declined.meta.changes > 0 ? proposalFrom(asked.results[0]) : null
 }
+
+interface FeedbackRow {
+  id: string
+  created_at: string
+  happy: number
+  note: string
+}
+
+export async function listFeedback(db: D1Database): Promise<Feedback[]> {
+  const { results } = await db
+    .prepare('SELECT * FROM feedback ORDER BY created_at DESC')
+    .all<FeedbackRow>()
+  return results.map(({ id, created_at, happy, note }) => ({
+    id,
+    createdAt: created_at,
+    happy: happy === 1,
+    note,
+  }))
+}
+
+export const addFeedback = (db: D1Database, happy: boolean, note: string) =>
+  db
+    .prepare('INSERT INTO feedback (id, created_at, happy, note) VALUES (?, ?, ?, ?)')
+    .bind(crypto.randomUUID(), new Date().toISOString(), Number(happy), note)
+    .run()

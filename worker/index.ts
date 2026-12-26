@@ -30,6 +30,7 @@ interface Route {
 
 const WRONG_PASSWORDS = { limit: 10, windowMinutes: 15 }
 const PROPOSALS = { limit: 10, windowMinutes: 60 }
+const FEEDBACK = { limit: 10, windowMinutes: 60 }
 
 const alreadyAnswered = () => new HttpError(409, 'That proposal was already answered.')
 
@@ -123,6 +124,25 @@ const ROUTES: Route[] = [
       const declined = await store.declineProposal(env.DB, id)
       if (!declined) throw alreadyAnswered()
       if (declined.email) ctx.waitUntil(sendEmail(env, declinedEmail(env, declined.email, declined, reason)))
+      return {}
+    },
+  },
+  {
+    method: 'GET',
+    path: /^\/api\/feedback$/,
+    adminOnly: true,
+    handle: ({ env }) => store.listFeedback(env.DB),
+  },
+  {
+    method: 'POST',
+    path: /^\/api\/feedback$/,
+    adminOnly: false,
+    async handle({ request, env }) {
+      const body = await readBody(request)
+      if (typeof body.happy !== 'boolean') throw new InvalidInput('Pick good or not good.')
+      const note = readText(body, 'feedback', 'The note')
+      await takeHit(request, env.DB, 'feedback', FEEDBACK.limit, FEEDBACK.windowMinutes)
+      await store.addFeedback(env.DB, body.happy, note)
       return {}
     },
   },

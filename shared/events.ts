@@ -43,7 +43,16 @@ export interface Proposal extends EventInput {
 
 export type Role = 'admin' | 'viewer'
 
-export const LIMITS = { title: 120, people: 200, place: 200, notes: 2000, proposer: 60, email: 254, reason: 500 }
+export const LIMITS = { title: 120, people: 200, place: 200, notes: 2000, proposer: 60, email: 254, reason: 500, feedback: 1000 }
+
+/** What a friend thought of the calendar. It is stored without a name. */
+export interface Feedback {
+  id: string
+  createdAt: string
+  happy: boolean
+  note: string
+}
+
 const MAX_DAYS = 366
 
 const spanStart = (e: When) => `${e.startDate}T${e.startTime ?? '00:00'}`
@@ -101,10 +110,12 @@ export function asFields(input: unknown): Fields {
   return input as Fields
 }
 
+const MULTILINE = new Set<keyof typeof LIMITS>(['notes', 'reason', 'feedback'])
+
 export function readText(input: Fields, field: keyof typeof LIMITS, label: string, required = false) {
   const raw = input[field] ?? ''
   if (typeof raw !== 'string') throw new InvalidInput(`${label} must be text.`)
-  const value = field === 'notes' || field === 'reason' ? raw.trim() : raw.replace(/\s+/g, ' ').trim()
+  const value = MULTILINE.has(field) ? raw.trim() : raw.replace(/\s+/g, ' ').trim()
   if (required && !value) throw new InvalidInput(`${label} is missing.`)
   if (value.length > LIMITS[field]) {
     throw new InvalidInput(`${label} is longer than ${LIMITS[field]} characters.`)
