@@ -2,7 +2,7 @@ import { applyD1Migrations, createExecutionContext, reset, waitOnExecutionContex
 import { env } from 'cloudflare:workers'
 import type { D1Migration } from '@cloudflare/vitest-plugin'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { CalendarEvent, Proposal, Role } from '../shared/events'
+import type { CalendarEvent, Feedback, Proposal, Role } from '../shared/events'
 import worker from '../worker/index'
 
 interface Calendar {
@@ -248,4 +248,21 @@ it('limits wrong passwords per address, and good ones do not reset the count', a
 it('refuses oversized bodies', async () => {
   const body = { password: 'x'.repeat(20_000) }
   expect((await call('POST', 'login', { body })).status).toBe(413)
+})
+
+it('takes feedback from friends and shows it only to the admin', async () => {
+  const [friend, admin] = [await logIn('test-view'), await logIn('test-admin')]
+  await call('POST', 'feedback', { token: friend, body: { happy: true, feedback: '' } })
+  await call('POST', 'feedback', { token: friend, body: { happy: false, feedback: ' Too many taps\nto add Sam ' } })
+
+  expect((await call('GET', 'feedback', { token: friend })).status).toBe(403)
+  const list = await (await call('GET', 'feedback', { token: admin })).json<Feedback[]>()
+  expect(list.map(({ happy, note }) => [happy, note]).sort()).toEqual([[false, 'Too many taps\nto add Sam'], [true, '']])
+})
+
+it('refuses feedback that is not good or bad, too long, or without the password', async () => {
+  const token = await logIn('test-view')
+  expect((await call('POST', 'feedback', { token, body: { feedback: 'Hi' } })).status).toBe(400)
+  expect((await call('POST', 'feedback', { token, body: { happy: true, feedback: 'x'.repeat(1001) } })).status).toBe(400)
+  expect((await call('POST', 'feedback', { body: { happy: true, feedback: '' } })).status).toBe(401)
 })

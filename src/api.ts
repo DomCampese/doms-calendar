@@ -1,4 +1,4 @@
-import type { CalendarEvent, EventInput, Proposal, Role } from '../shared/events'
+import type { CalendarEvent, EventInput, Feedback, Proposal, Role } from '../shared/events'
 
 const API_URL: string = import.meta.env.VITE_API_URL ?? ''
 const SESSION_KEY = 'doms-calendar-session'
@@ -59,3 +59,6 @@ export const approve = (id: string, event: EventInput) =>
   call('POST', `proposals/${id}/approve`, event)
 export const decline = (id: string, reason: string) =>
   call('POST', `proposals/${id}/decline`, { reason })
+export const loadFeedback = () => call<Feedback[]>('GET', 'feedback')
+export const sendFeedback = (happy: boolean, feedback: string) =>
+  call('POST', 'feedback', { happy, feedback })

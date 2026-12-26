@@ -16,6 +16,7 @@ import * as api from './api'
 import { Agenda, AgendaRow, AgendaSkeleton } from './Agenda'
 import { Dialog } from './Dialog'
 import { blankEvent, EventForm } from './EventForm'
+import { FeedbackForm, FeedbackList } from './Feedback'
 import { KIND_LABELS, LEGEND } from './kinds'
 import { Login } from './Login'
 import { MonthGrid } from './MonthGrid'
@@ -27,6 +28,7 @@ type Panel =
   | { name: 'event'; event: CalendarEvent }
   | { name: 'form'; start: EventInput; editingId?: string; proposal?: Proposal }
   | { name: 'proposals' }
+  | { name: 'feedback' }
   | { name: 'sent'; emailed: boolean }
   | { name: 'missing' }
 
@@ -138,6 +140,7 @@ export function App() {
           </button>
         )}
         {isAdmin && <a class="button plain" href="https://resend.com/emails" target="_blank" rel="noreferrer">Resend</a>}
+        {isAdmin && <button type="button" class="plain" onClick={() => setPanel({ name: 'feedback' })}>Feedback</button>}
         <ShareButton class="plain" title="Make plans with Dom" path="about/" />
         <button type="button" class="plain" onClick={signOut}>Sign out</button>
         <button type="button" class="primary" disabled={!calendar} onClick={() => openForm(inThisMonth || view === 'list' ? today : firstDay)}>{addLabel}</button>
@@ -264,6 +267,13 @@ export function App() {
               : "It will appear on the calendar once it's approved."}
           </p>
           <button type="button" class="primary" onClick={closePanel}>Done</button>
+          <FeedbackForm />
+        </Dialog>
+      )}
+
+      {panel?.name === 'feedback' && (
+        <Dialog key="feedback" title="Feedback" onClose={closePanel}>
+          <FeedbackList />
         </Dialog>
       )}
     </div>

@@ -732,6 +732,62 @@ textarea {
   text-underline-offset: 3px;
 }
 
+.face {
+  width: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.feedback {
+  margin-top: 22px;
+  padding-top: 12px;
+  border-top: 2px solid var(--rule);
+}
+
+.moods {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.moods span {
+  flex: 1 0 100%;
+}
+
+.moods button {
+  display: flex;
+  padding: 0 10px;
+  align-items: center;
+  gap: 6px;
+  border-color: var(--rule);
+}
+
+.moods [aria-pressed='true'] {
+  border-color: currentColor;
+}
+
+.feedback-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feedback-list li {
+  display: flex;
+  align-items: start;
+  padding: 12px 0;
+  gap: 10px;
+  border-top: 2px solid var(--rule);
+}
+
+.feedback-list p {
+  margin: 4px 0 0;
+}
+
 .pair {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
