@@ -881,10 +881,19 @@ legend {
   overflow-wrap: anywhere;
   font-weight: 500;
   cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
-.search li:is([aria-selected='true'], :hover) {
+.search li[aria-selected='true'] {
   background: var(--rule);
+}
+
+/* A phone's keyboard and its bars cover the bottom of the list. This lets the last names scroll clear of them. */
+@media (pointer: coarse) {
+  .search li:last-child:nth-child(n + 3) {
+    margin-bottom: 124px;
+  }
 }
 
 .chip input {

@@ -14,9 +14,11 @@ interface Props {
 /** Whether any word in the name starts with the text. */
 const matches = (name: string, text: string) => ` ${name}`.toLowerCase().includes(` ${text.toLowerCase()}`)
 
+const NONE = -1
+
 export function PeopleField({ people, typed, events, onChange, onType }: Props) {
   const [open, setOpen] = useState(false)
-  const [active, setActive] = useState(0)
+  const [active, setActive] = useState(NONE)
   const picked = splitPeople(people)
   const known = everyone(events)
   const text = typed.trim()
@@ -36,18 +38,20 @@ export function PeopleField({ people, typed, events, onChange, onType }: Props) 
     const names = value.split(SEPARATOR)
     onType(names.pop()!.trimStart())
     add(splitPeople(joinPeople(names)))
-    setActive(0)
+    setActive(value.trim() ? 0 : NONE)
     setOpen(true)
   }
 
   function pick(name: string) {
     add([name])
     onType('')
+    setActive(NONE)
     setOpen(false)
   }
 
   function move(by: number) {
-    setActive(showing ? (active + by + options.length) % options.length : 0)
+    const from = active === NONE && by < 0 ? 0 : active
+    setActive(showing ? (from + by + options.length) % options.length : 0)
     setOpen(true)
   }
 
@@ -57,8 +61,9 @@ export function PeopleField({ people, typed, events, onChange, onType }: Props) 
     else if (e.key === 'ArrowUp') move(-1)
     else if (e.key === 'Escape' && showing) setOpen(false)
     else if (e.key === 'Enter') {
-      if (showing) pick(options[active])
+      if (showing && active !== NONE) pick(options[active])
       else if (text) pick(text)
+      else setOpen(false)
     } else return
     e.preventDefault()
   }
@@ -80,7 +85,7 @@ export function PeopleField({ people, typed, events, onChange, onType }: Props) 
           aria-expanded={showing}
           aria-controls="people-options"
           aria-autocomplete="list"
-          aria-activedescendant={showing ? `person-${active}` : undefined}
+          aria-activedescendant={showing && active !== NONE ? `person-${active}` : undefined}
           placeholder="Add someone"
           autocomplete="off"
           autocapitalize="words"
@@ -91,7 +96,7 @@ export function PeopleField({ people, typed, events, onChange, onType }: Props) 
           onFocus={(e) => {
             // Leave room for the list above a phone's keyboard.
             e.currentTarget.scrollIntoView({ block: 'start' })
-            move(0)
+            setOpen(true)
           }}
           onClick={() => setOpen(true)}
           onBlur={() => setOpen(false)}
@@ -107,6 +112,7 @@ export function PeopleField({ people, typed, events, onChange, onType }: Props) 
                 role="option"
                 aria-selected={i === active}
                 ref={i === active ? (row) => row?.scrollIntoView({ block: 'nearest' }) : undefined}
+                onPointerMove={(e) => e.pointerType === 'mouse' && setActive(i)}
                 onClick={() => pick(name)}
               >
                 {isNew && i === found.length ? `Add "${name}"` : name}
