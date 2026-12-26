@@ -11,8 +11,10 @@ interface Props {
 export function Dialog({ title, onClose, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
-    ref.current!.showModal()
-    return blockPageDrag(ref.current!)
+    const dialog = ref.current
+    if (!dialog) return
+    dialog.showModal()
+    return blockPageDrag(dialog)
   }, [])
   return (
     <dialog ref={ref} aria-labelledby="dialog-title" onClose={onClose}>
