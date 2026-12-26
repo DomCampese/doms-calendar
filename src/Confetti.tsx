@@ -13,7 +13,7 @@ const makePiece = (i: number) => ({
   animationDuration: `${between(1.6, 2.8)}s`,
 })
 
-/** One burst. It belongs inside the dialog, because a modal covers everything outside it. */
+/** One burst. With a dialog open it belongs inside it, because a modal covers everything outside. */
 export function Confetti() {
   const [pieces] = useState(() => Array.from({ length: PIECES }, (_, i) => makePiece(i)))
   return <div class="confetti" aria-hidden="true">{pieces.map((style, i) => <i key={i} style={style} />)}</div>
