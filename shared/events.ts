@@ -43,14 +43,15 @@ export interface Proposal extends EventInput {
 
 export type Role = 'admin' | 'viewer'
 
-export const LIMITS = { title: 120, people: 200, place: 200, notes: 2000, proposer: 60, email: 254, reason: 500, feedback: 1000 }
+export const LIMITS = { title: 120, people: 200, place: 200, notes: 2000, proposer: 60, email: 254, reason: 500, idea: 1000 }
 
-/** What a friend thought of the calendar. It is stored without a name. */
-export interface Feedback {
+/** A friend's idea for the calendar. */
+export interface Idea {
   id: string
   createdAt: string
-  happy: boolean
-  note: string
+  /** Empty for the oldest ideas, which were left without a name. */
+  name: string
+  text: string
 }
 
 const MAX_DAYS = 366
@@ -110,7 +111,7 @@ export function asFields(input: unknown): Fields {
   return input as Fields
 }
 
-const MULTILINE = new Set<keyof typeof LIMITS>(['notes', 'reason', 'feedback'])
+const MULTILINE = new Set<keyof typeof LIMITS>(['notes', 'reason', 'idea'])
 
 export function readText(input: Fields, field: keyof typeof LIMITS, label: string, required = false) {
   const raw = input[field] ?? ''

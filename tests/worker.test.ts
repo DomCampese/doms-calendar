@@ -2,7 +2,7 @@ import { applyD1Migrations, createExecutionContext, reset, waitOnExecutionContex
 import { env } from 'cloudflare:workers'
 import type { D1Migration } from '@cloudflare/vitest-plugin'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { CalendarEvent, Feedback, Proposal, Role } from '../shared/events'
+import type { CalendarEvent, Idea, Proposal, Role } from '../shared/events'
 import worker from '../worker/index'
 
 interface Calendar {
@@ -250,29 +250,27 @@ it('refuses oversized bodies', async () => {
   expect((await call('POST', 'login', { body })).status).toBe(413)
 })
 
-it('takes feedback from friends, and only the admin can read and delete it', async () => {
+it('takes ideas from friends, and only the admin can read and delete them', async () => {
   const [friend, admin] = [await logIn('test-view'), await logIn('test-admin')]
-  await call('POST', 'feedback', { token: friend, body: { happy: true, feedback: '' } })
-  await call('POST', 'feedback', { token: friend, body: { happy: false, feedback: ' Too many taps\nto add Sam ' } })
-  const read = async () => (await call('GET', 'feedback', { token: admin })).json<Feedback[]>()
+  await call('POST', 'ideas', { token: friend, body: { proposer: 'Rita', idea: ' Dark mode\nplease ' } })
+  await call('POST', 'ideas', { token: friend, body: { proposer: 'Joe', idea: 'Photos' } })
+  const read = async () => (await call('GET', 'ideas', { token: admin })).json<Idea[]>()
 
-  expect((await call('GET', 'feedback', { token: friend })).status).toBe(403)
+  expect((await call('GET', 'ideas', { token: friend })).status).toBe(403)
   const list = await read()
-  expect(list.map(({ happy, note }) => [happy, note]).sort()).toEqual([
-    [false, 'Too many taps\nto add Sam'],
-    [true, ''],
-  ])
+  expect(list.map(({ name, text }) => [name, text]).sort()).toEqual([['Joe', 'Photos'], ['Rita', 'Dark mode\nplease']])
 
-  const { id } = list.find((entry) => !entry.happy)!
-  expect((await call('DELETE', `feedback/${id}`, { token: friend })).status).toBe(403)
+  const { id } = list.find((idea) => idea.text === 'Photos')!
+  expect((await call('DELETE', `ideas/${id}`, { token: friend })).status).toBe(403)
   expect(await read()).toHaveLength(2)
-  await call('DELETE', `feedback/${id}`, { token: admin })
-  expect((await read()).map((entry) => entry.happy)).toEqual([true])
+  await call('DELETE', `ideas/${id}`, { token: admin })
+  expect((await read()).map((idea) => idea.text)).toEqual(['Dark mode\nplease'])
 })
 
-it('refuses feedback that is not good or bad, too long, or without the password', async () => {
+it('refuses an idea that is empty, too long, without a name, or without the password', async () => {
   const token = await logIn('test-view')
-  expect((await call('POST', 'feedback', { token, body: { feedback: 'Hi' } })).status).toBe(400)
-  expect((await call('POST', 'feedback', { token, body: { happy: true, feedback: 'x'.repeat(1001) } })).status).toBe(400)
-  expect((await call('POST', 'feedback', { body: { happy: true, feedback: '' } })).status).toBe(401)
+  expect((await call('POST', 'ideas', { token, body: { proposer: 'Rita', idea: ' ' } })).status).toBe(400)
+  expect((await call('POST', 'ideas', { token, body: { proposer: 'Rita', idea: 'x'.repeat(1001) } })).status).toBe(400)
+  expect((await call('POST', 'ideas', { token, body: { idea: 'Photos' } })).status).toBe(400)
+  expect((await call('POST', 'ideas', { body: { proposer: 'Rita', idea: 'Photos' } })).status).toBe(401)
 })

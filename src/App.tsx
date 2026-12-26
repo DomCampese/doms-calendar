@@ -17,7 +17,7 @@ import { Agenda, AgendaRow, AgendaSkeleton } from './Agenda'
 import { Confetti } from './Confetti'
 import { Dialog } from './Dialog'
 import { blankEvent, EventForm } from './EventForm'
-import { FeedbackForm, FeedbackList } from './Feedback'
+import { IdeaForm, IdeaList } from './Ideas'
 import { KIND_LABELS, LEGEND } from './kinds'
 import { Login } from './Login'
 import { MonthGrid } from './MonthGrid'
@@ -29,8 +29,8 @@ type Panel =
   | { name: 'event'; event: CalendarEvent }
   | { name: 'form'; start: EventInput; editingId?: string; proposal?: Proposal }
   | { name: 'proposals' }
-  | { name: 'feedback' }
-  | { name: 'sent'; emailed: boolean }
+  | { name: 'ideas' }
+  | { name: 'sent'; proposer: string; emailed: boolean }
   | { name: 'missing' }
 
 const PROPOSALS_HASH = '#proposals'
@@ -127,7 +127,7 @@ export function App() {
     else await api.propose(proposer, email, event)
     await refresh()
     if (isAdmin && !form.editingId) setAdded((count) => count + 1)
-    setPanel(isAdmin ? null : { name: 'sent', emailed: email !== '' })
+    setPanel(isAdmin ? null : { name: 'sent', proposer, emailed: email !== '' })
   }
 
   return (
@@ -144,7 +144,7 @@ export function App() {
           </button>
         )}
         {isAdmin && <a class="button plain" href="https://resend.com/emails" target="_blank" rel="noreferrer">Resend</a>}
-        {isAdmin && <button type="button" class="plain" onClick={() => setPanel({ name: 'feedback' })}>Feedback</button>}
+        {isAdmin && <button type="button" class="plain" onClick={() => setPanel({ name: 'ideas' })}>Ideas</button>}
         <ShareButton class="plain" title="Make plans with Dom" path="about/" />
         <button type="button" class="plain" onClick={signOut}>Sign out</button>
         <button type="button" class="primary" disabled={!calendar} onClick={() => openForm(inThisMonth || view === 'list' ? today : firstDay)}>{addLabel}</button>
@@ -274,13 +274,13 @@ export function App() {
               : "It will appear on the calendar once it's approved."}
           </p>
           <button type="button" class="primary" onClick={closePanel}>Done</button>
-          <FeedbackForm />
+          <IdeaForm proposer={panel.proposer} />
         </Dialog>
       )}
 
-      {panel?.name === 'feedback' && (
-        <Dialog key="feedback" title="Feedback" onClose={closePanel}>
-          <FeedbackList />
+      {panel?.name === 'ideas' && (
+        <Dialog key="ideas" title="Ideas" onClose={closePanel}>
+          <IdeaList />
         </Dialog>
       )}
     </div>
