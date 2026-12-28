@@ -96,9 +96,7 @@ const ROUTES: Route[] = [
     path: /^\/api\/events\/([\w-]+)\/like$/,
     adminOnly: false,
     async handle({ request, env, id }) {
-      const body = await readBody(request)
-      // A calendar opened before the rename still sends phone.
-      const { liked, deviceId = body.phone } = body
+      const { deviceId, liked } = await readBody(request)
       if (typeof deviceId !== 'string' || !DEVICE_ID.test(deviceId) || typeof liked !== 'boolean') {
         throw new InvalidInput('That like is not valid.')
       }

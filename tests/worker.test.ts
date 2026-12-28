@@ -153,7 +153,6 @@ it('counts one like per device, and forgets them with the plan', async () => {
 
   await like(open, one)
   await like(open, one)
-  await call('PUT', `events/${open}/like`, { token: friend, body: { phone: one, liked: true } })
   expect(await (await like(open, two, true, admin)).json()).toEqual({ likes: 2 })
   expect((await calendar(friend)).events.map((e) => e.likes).sort()).toEqual([0, 2])
   await like(open, two, false)

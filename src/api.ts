@@ -3,8 +3,6 @@ import type { CalendarEvent, EventInput, Idea, Proposal, Role } from '../shared/
 const API_URL: string = import.meta.env.VITE_API_URL ?? ''
 const SESSION_KEY = 'doms-calendar-session'
 const DEVICE_ID_KEY = 'doms-calendar-device-id'
-/** Where the id was kept at first. A new one would let the same browser like a plan twice. */
-const OLD_DEVICE_ID_KEY = 'doms-calendar-phone'
 
 export interface Calendar {
   role: Role
@@ -57,8 +55,7 @@ export const addEvent = (event: EventInput) => call('POST', 'events', event)
 export const saveEvent = (id: string, event: EventInput) => call('PUT', `events/${id}`, event)
 export const deleteEvent = (id: string) => call('DELETE', `events/${id}`)
 export function likeEvent(id: string, liked: boolean) {
-  const deviceId =
-    localStorage.getItem(DEVICE_ID_KEY) ?? localStorage.getItem(OLD_DEVICE_ID_KEY) ?? crypto.randomUUID()
+  const deviceId = localStorage.getItem(DEVICE_ID_KEY) ?? crypto.randomUUID()
   localStorage.setItem(DEVICE_ID_KEY, deviceId)
   return call<{ likes: number }>('PUT', `events/${id}/like`, { deviceId, liked })
 }
