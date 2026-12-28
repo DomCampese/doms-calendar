@@ -1,6 +1,6 @@
 import { formatDate, formatTime, isoDate } from '../shared/dates'
 import { clashesWith, describeWhen, isPrivate, lastShownDate, type CalendarEvent } from '../shared/events'
-import { Thumb } from './LikeButton'
+import { LikeButton } from './LikeButton'
 import { Lock } from './Lock'
 import { barClass } from './MonthGrid'
 import { PosterArt, POSTERS } from './posters'
@@ -10,6 +10,7 @@ interface RowProps {
   /** The whole calendar, to find what this event overlaps. */
   events: CalendarEvent[]
   onEvent(event: CalendarEvent): void
+  onLiked(id: string, likes: number): void
 }
 
 const day = (date: string) => Number(date.slice(8))
@@ -19,7 +20,7 @@ function describeClashes([first, ...others]: CalendarEvent[]) {
   return first.kind === 'busy' ? 'a busy time' : first.title
 }
 
-export function AgendaRow({ event, events, onEvent }: RowProps) {
+export function AgendaRow({ event, events, onEvent, onLiked }: RowProps) {
   const clashes = clashesWith(event, events)
   const lastDate = lastShownDate(event)
   const manyDays = lastDate !== event.startDate
@@ -29,7 +30,7 @@ export function AgendaRow({ event, events, onEvent }: RowProps) {
     event.place,
   ].filter(Boolean)
   return (
-    <li>
+    <li class="agenda-item">
       <button type="button" class="agenda-row" onClick={() => onEvent(event)}>
         <span class="agenda-date">
           <b>{day(event.startDate)}</b>
@@ -39,7 +40,6 @@ export function AgendaRow({ event, events, onEvent }: RowProps) {
           <strong>{event.title}</strong>
           {detail.length > 0 && <span>{detail.join(' · ')}</span>}
           {event.proposer && <span>Suggested by {event.proposer}</span>}
-          {event.likes > 0 && <span><Thumb /> {event.likes === 1 ? '1 like' : `${event.likes} likes`}</span>}
           {event.tentative && <span>Tentative</span>}
           {isPrivate(event) && <span><Lock /> Private</span>}
           {clashes.length > 0 && (
@@ -47,6 +47,7 @@ export function AgendaRow({ event, events, onEvent }: RowProps) {
           )}
         </span>
       </button>
+      {!event.busy && <LikeButton compact event={event} onLiked={onLiked} />}
     </li>
   )
 }
@@ -80,7 +81,7 @@ interface AgendaProps extends Omit<RowProps, 'event'> {
   today: string
 }
 
-export function Agenda({ events, today, onEvent }: AgendaProps) {
+export function Agenda({ events, today, onEvent, onLiked }: AgendaProps) {
   const byMonth = Map.groupBy(
     events.filter((event) => lastShownDate(event) >= today),
     // A trip already under way is listed in the current month.
@@ -96,7 +97,7 @@ export function Agenda({ events, today, onEvent }: AgendaProps) {
             <MonthHeading month={month} />
             <ul>
               {monthEvents.map((event) => (
-                <AgendaRow key={event.id} event={event} events={events} onEvent={onEvent} />
+                <AgendaRow key={event.id} event={event} events={events} onEvent={onEvent} onLiked={onLiked} />
               ))}
             </ul>
           </section>

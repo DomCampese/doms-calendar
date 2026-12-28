@@ -98,7 +98,6 @@ button:disabled {
 .top .primary,
 .login .primary,
 .about header .primary {
-  border-color: var(--banana);
   background: var(--banana);
   color: var(--ink);
 }
@@ -106,7 +105,6 @@ button:disabled {
 .top .primary:hover:not(:disabled),
 .login .primary:hover:not(:disabled),
 .about header .primary:hover {
-  border-color: var(--paper);
   background: var(--paper);
 }
 
@@ -148,7 +146,7 @@ button:disabled {
   --on-fill: #fff;
 }
 .kind-work {
-  --fill: #f6b72b;
+  --fill: var(--banana);
   --on-fill: #131c46;
 }
 .kind-other {
@@ -467,6 +465,39 @@ button:disabled {
   text-align: left;
 }
 
+.agenda-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.agenda-item > .agenda-row {
+  grid-area: 1 / 1 / 2 / -1;
+}
+
+/* On top of the plan, not inside its button. */
+.agenda-item > .like {
+  min-width: 48px;
+  padding-inline: 10px;
+  grid-area: 1 / 2;
+  align-self: center;
+  margin-right: 10px;
+  border-color: var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.agenda-item > .like[aria-pressed='true'] {
+  background: var(--banana);
+}
+
+.agenda-item > .error {
+  grid-column: 1 / -1;
+}
+
+.agenda-item:has(> .like) .bar {
+  padding-right: 82px;
+}
+
 .agenda-date {
   font-size: 0.875rem;
   line-height: 1.2;
@@ -531,7 +562,7 @@ button:disabled {
   padding: 1px 8px;
   border: 2px solid var(--ink);
   border-radius: 4px;
-  background: #f6b72b;
+  background: var(--banana);
   color: var(--ink);
   font-size: 0.875rem;
   font-weight: 700;
@@ -655,7 +686,7 @@ dialog > p {
 
 .like[aria-pressed='true'] {
   border-color: var(--ink);
-  background: #f6b72b;
+  background: var(--banana);
 }
 
 .like[aria-pressed='true'] .thumb {
@@ -957,7 +988,7 @@ form .switch {
 
 .clash {
   padding: 12px 14px;
-  background: #f6b72b;
+  background: var(--banana);
 }
 
 .clash ul {
@@ -1180,6 +1211,14 @@ form .switch {
   /* The bar runs under the clock; its words stop short of it. */
   .agenda .bar {
     padding-right: max(12px, var(--safe-right));
+  }
+
+  .agenda .agenda-item > .like {
+    margin-right: max(10px, var(--safe-right));
+  }
+
+  .agenda .agenda-item:has(> .like) .bar {
+    padding-right: calc(72px + max(10px, var(--safe-right)));
   }
 
   .empty,
