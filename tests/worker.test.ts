@@ -142,13 +142,13 @@ it('shows friends who suggested a plan, also after an edit', async () => {
   expect((await calendar(viewer)).events[0]).toMatchObject({ title: 'Dinner', proposer: 'Ruth' })
 })
 
-it('counts one like per phone, and forgets them with the plan', async () => {
+it('counts one like per device, and forgets them with the plan', async () => {
   const [admin, friend] = [await logIn('test-admin'), await logIn('test-view')]
   const add = async (busy: boolean) =>
     (await (await call('POST', 'events', { token: admin, body: { ...trip, busy } })).json<CalendarEvent>()).id
   const [open, hidden] = [await add(false), await add(true)]
-  const like = (id: string, phone: string, liked = true, token = friend) =>
-    call('PUT', `events/${id}/like`, { token, body: { phone, liked } })
+  const like = (id: string, deviceId: string, liked = true, token = friend) =>
+    call('PUT', `events/${id}/like`, { token, body: { deviceId, liked } })
   const [one, two] = [crypto.randomUUID(), crypto.randomUUID()]
 
   await like(open, one)
