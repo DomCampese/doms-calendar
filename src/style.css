@@ -253,6 +253,13 @@ button:disabled {
   background: var(--paper);
 }
 
+.version {
+  max-width: 1280px;
+  margin: 16px auto 0;
+  color: var(--ground-text);
+  font-size: 0.875rem;
+}
+
 [data-view='month'] .list-view,
 [data-view='list'] .month-view {
   display: none;
@@ -1234,6 +1241,11 @@ form .switch {
   .empty,
   .legend {
     padding-inline: calc(20px + var(--safe-left)) calc(20px + var(--safe-right));
+  }
+
+  .version {
+    margin: 0;
+    padding: 14px calc(20px + var(--safe-right)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(20px + var(--safe-left));
   }
 }
 

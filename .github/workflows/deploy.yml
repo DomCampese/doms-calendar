@@ -60,6 +60,8 @@ jobs:
           npx wrangler deploy --config wrangler.deploy.jsonc --secrets-file worker-secrets.json
           rm worker-secrets.json
       - name: Build the site
+        env:
+          VITE_VERSION: ${{ github.run_number }}
         run: |
           VITE_API_URL=$(jq -r 'select(.type == "deploy") | .targets[0]' wrangler-output.ndjson)
           case "$VITE_API_URL" in https://*) ;; *) echo "::error::No Worker address found."; exit 1 ;; esac

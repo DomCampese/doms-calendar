@@ -24,6 +24,7 @@ import { Login } from './Login'
 import { MonthGrid } from './MonthGrid'
 import { PosterArt, POSTERS, usePageGround } from './posters'
 import { ShareButton } from './ShareButton'
+import { Version } from './Version'
 
 type Panel =
   | { name: 'day'; date: string }
@@ -190,6 +191,7 @@ export function App() {
           </ul>
         </footer>
       </main>
+      <Version />
 
       {added > 0 && <Confetti key={added} />}
 
