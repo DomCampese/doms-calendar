@@ -86,6 +86,7 @@ export function EventForm({ role, start, events, editingId, asksForEmail, submit
         <label>
           Your name
           <input id="proposer" required maxLength={LIMITS.proposer} autocomplete="name" value={proposer} onInput={(e) => setProposer(e.currentTarget.value)} />
+          {!event.busy && <small>Shows on the plan if Dom approves it.</small>}
         </label>
       )}
       <label>

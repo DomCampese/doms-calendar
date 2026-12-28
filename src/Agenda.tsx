@@ -37,6 +37,7 @@ export function AgendaRow({ event, events, onEvent }: RowProps) {
         <span class={barClass(event)}>
           <strong>{event.title}</strong>
           {detail.length > 0 && <span>{detail.join(' · ')}</span>}
+          {event.proposer && <span>Suggested by {event.proposer}</span>}
           {event.tentative && <span>Tentative</span>}
           {isPrivate(event) && <span><Lock /> Private</span>}
           {clashes.length > 0 && (

@@ -31,6 +31,8 @@ export interface EventInput extends EventDetails {
 export interface CalendarEvent extends Omit<EventInput, 'kind'> {
   id: string
   kind: Kind | 'busy'
+  /** The friend who suggested it. Empty for Dom's own plans, and for older ones, whose friends were not told it would show. */
+  proposer: string
 }
 
 export interface Proposal extends EventInput {
@@ -85,7 +87,7 @@ export const isPrivate = (event: CalendarEvent) => event.busy && event.kind !== 
 
 export const hideDetails = (event: CalendarEvent): CalendarEvent =>
   event.busy
-    ? { ...event, title: 'Busy', kind: 'busy', people: '', place: '', notes: '' }
+    ? { ...event, title: 'Busy', kind: 'busy', people: '', place: '', notes: '', proposer: '' }
     : event
 
 export function describeWhen(e: When) {

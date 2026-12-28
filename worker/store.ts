@@ -13,10 +13,10 @@ interface PlanRow {
   notes: string
   tentative: number
   busy: number
+  proposer: string
 }
 
 interface ProposalRow extends PlanRow {
-  proposer: string
   email: string | null
   created_at: string
 }
@@ -34,6 +34,7 @@ const planFrom = (row: PlanRow) => ({
   notes: row.notes,
   tentative: row.tentative === 1,
   busy: row.busy === 1,
+  proposer: row.proposer,
 })
 
 const PLAN_COLUMNS =
@@ -66,7 +67,7 @@ export async function addEvent(db: D1Database, event: EventInput): Promise<Calen
     .prepare(`INSERT INTO events (id, ${PLAN_COLUMNS}) VALUES (?${', ?'.repeat(11)})`)
     .bind(id, ...planValues(event))
     .run()
-  return { id, ...event }
+  return { id, ...event, proposer: '' }
 }
 
 export async function updateEvent(db: D1Database, id: string, event: EventInput) {
@@ -82,7 +83,6 @@ export const deleteEvent = (db: D1Database, id: string) =>
 
 const proposalFrom = (row: ProposalRow): Proposal => ({
   ...planFrom(row),
-  proposer: row.proposer,
   email: row.email,
   createdAt: row.created_at,
 })
@@ -116,8 +116,8 @@ export async function approveProposal(db: D1Database, id: string, event: EventIn
     db.prepare('SELECT email FROM proposals WHERE id = ?').bind(id),
     db
       .prepare(
-        `INSERT INTO events (id, ${PLAN_COLUMNS}) SELECT ?${', ?'.repeat(11)}
-         WHERE EXISTS (SELECT 1 FROM proposals WHERE id = ? AND state = 'pending')`,
+        `INSERT INTO events (id, ${PLAN_COLUMNS}, proposer) SELECT ?${', ?'.repeat(11)}, proposer
+         FROM proposals WHERE id = ? AND state = 'pending'`,
       )
       .bind(crypto.randomUUID(), ...planValues(event), id),
     db
