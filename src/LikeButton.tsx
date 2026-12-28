@@ -1,7 +1,8 @@
-import { useRef, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import type { CalendarEvent } from '../shared/events'
 import * as api from './api'
 import { Confetti } from './Confetti'
+import { success } from './haptic'
 import './LikeButton.css'
 
 const LIKED_KEY = 'doms-calendar-likes'
@@ -33,6 +34,7 @@ export function LikeButton({ event, onLiked }: Props) {
   /** How many times it was liked just now. Each one restarts the confetti. */
   const [cheers, setCheers] = useState(0)
   const button = useRef<HTMLButtonElement>(null)
+  useEffect(() => success(button.current), [])
   const saved = likedPlans().has(event.id)
   const liked = sending ?? saved
   const count = event.likes + Number(liked) - Number(saved)

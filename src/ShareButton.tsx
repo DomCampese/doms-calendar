@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks'
+import { tick } from './haptic'
 
 const COPIED_MS = 2500
 
@@ -28,5 +29,5 @@ export function ShareButton({ title, path, class: className }: Props) {
     }
   }
 
-  return <button type="button" class={className} aria-live="polite" onClick={() => void share()}>{copied ? 'Link copied' : 'Share'}</button>
+  return <button ref={tick} type="button" class={className} aria-live="polite" onClick={() => void share()}>{copied ? 'Link copied' : 'Share'}</button>
 }

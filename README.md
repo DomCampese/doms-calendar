@@ -26,6 +26,10 @@ An open page reloads itself when a new version is deployed, unless someone is
 using it (`src/autoUpdate.ts`, the same file as in doms-chores). The bottom of the
 page shows the version in `package.json`.
 
+Phones answer the main buttons with a tick (`src/haptic.ts`, the same file as in
+doms-chores). On an iPhone this uses a side effect of Safari's switch, so an iOS update
+can stop it. The buttons work the same without it.
+
 ## Rules
 
 - **A private event's details stay on the server.** Friends see it as "Busy",
