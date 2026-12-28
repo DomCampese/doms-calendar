@@ -22,12 +22,10 @@ const Thumb = () => (
 
 interface Props {
   event: CalendarEvent
-  /** Shows only the thumb and the count. */
-  compact?: boolean
   onLiked(id: string, likes: number): void
 }
 
-export function LikeButton({ event, compact, onLiked }: Props) {
+export function LikeButton({ event, onLiked }: Props) {
   /** What was just tapped, until the server answers. */
   const [sending, setSending] = useState<boolean | null>(null)
   const [error, setError] = useState('')
@@ -61,10 +59,10 @@ export function LikeButton({ event, compact, onLiked }: Props) {
         type="button"
         class={cheers > 0 ? 'like cheer' : 'like'}
         aria-pressed={liked}
-        aria-label={compact ? `Like ${event.title}, ${count} so far` : undefined}
+        aria-label={`Like ${event.title}, ${count} so far`}
         onClick={() => void toggle()}
       >
-        <Thumb />{!compact && ' Like'}{count > 0 && <b>{count}</b>}
+        <Thumb />{count > 0 && <b>{count}</b>}
       </button>
       {error && <p class="error" role="alert">{error}</p>}
       {cheers > 0 && <Confetti key={cheers} from={button} />}

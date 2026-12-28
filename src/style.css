@@ -476,8 +476,6 @@ button:disabled {
 
 /* On top of the plan, not inside its button. */
 .agenda-item > .like {
-  min-width: 48px;
-  padding-inline: 10px;
   grid-area: 1 / 2;
   align-self: center;
   margin-right: 10px;
@@ -495,7 +493,7 @@ button:disabled {
 }
 
 .agenda-item:has(> .like) .bar {
-  padding-right: 82px;
+  padding-right: 86px;
 }
 
 .agenda-date {
@@ -678,6 +676,32 @@ dialog > p {
   stroke: currentColor;
   stroke-linejoin: round;
   stroke-width: 1.8;
+}
+
+.like {
+  min-width: 66px;
+  padding-inline: 8px;
+}
+
+/* The like button keeps its place on the right when the others need two lines. */
+.plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 8px;
+}
+
+.plan-actions .actions {
+  flex: 1;
+  gap: 8px;
+}
+
+.plan-actions .actions button {
+  padding-inline: 10px;
+}
+
+.plan-actions > .error {
+  flex-basis: 100%;
 }
 
 .like b {
@@ -1213,12 +1237,9 @@ form .switch {
     padding-right: max(12px, var(--safe-right));
   }
 
-  .agenda .agenda-item > .like {
-    margin-right: max(10px, var(--safe-right));
-  }
-
+  /* The like button may pass under the clock. It scrolls clear, and it is within a thumb's reach. */
   .agenda .agenda-item:has(> .like) .bar {
-    padding-right: calc(72px + max(10px, var(--safe-right)));
+    padding-right: max(86px, var(--safe-right));
   }
 
   .empty,
