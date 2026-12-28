@@ -26,7 +26,7 @@ export const hasSession = () => localStorage.getItem(SESSION_KEY) !== null
 export const sessionRole = () => localStorage.getItem(SESSION_KEY)?.split('.')[0] as Role | undefined
 export const endSession = () => localStorage.removeItem(SESSION_KEY)
 
-async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function makeRequest<T>(method: string, path: string, body?: unknown): Promise<T> {
   let response: Response
   try {
     response = await fetch(`${API_URL}/api/${path}`, {
@@ -46,25 +46,25 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 }
 
 export async function logIn(password: string) {
-  const { token } = await call<{ token: string }>('POST', 'login', { password })
+  const { token } = await makeRequest<{ token: string }>('POST', 'login', { password })
   localStorage.setItem(SESSION_KEY, token)
 }
 
-export const loadCalendar = () => call<Calendar>('GET', 'calendar')
-export const addEvent = (event: EventInput) => call('POST', 'events', event)
-export const saveEvent = (id: string, event: EventInput) => call('PUT', `events/${id}`, event)
-export const deleteEvent = (id: string) => call('DELETE', `events/${id}`)
+export const loadCalendar = () => makeRequest<Calendar>('GET', 'calendar')
+export const addEvent = (event: EventInput) => makeRequest('POST', 'events', event)
+export const saveEvent = (id: string, event: EventInput) => makeRequest('PUT', `events/${id}`, event)
+export const deleteEvent = (id: string) => makeRequest('DELETE', `events/${id}`)
 export function likeEvent(id: string, liked: boolean) {
   const deviceId = localStorage.getItem(DEVICE_ID_KEY) ?? crypto.randomUUID()
   localStorage.setItem(DEVICE_ID_KEY, deviceId)
-  return call<{ likes: number }>('PUT', `events/${id}/like`, { deviceId, liked })
+  return makeRequest<{ likes: number }>('PUT', `events/${id}/like`, { deviceId, liked })
 }
 export const propose = (proposer: string, email: string, event: EventInput) =>
-  call('POST', 'proposals', { ...event, proposer, email })
+  makeRequest('POST', 'proposals', { ...event, proposer, email })
 export const approve = (id: string, event: EventInput) =>
-  call('POST', `proposals/${id}/approve`, event)
+  makeRequest('POST', `proposals/${id}/approve`, event)
 export const decline = (id: string, reason: string) =>
-  call('POST', `proposals/${id}/decline`, { reason })
-export const loadIdeas = () => call<Idea[]>('GET', 'ideas')
-export const sendIdea = (proposer: string, idea: string) => call('POST', 'ideas', { proposer, idea })
-export const deleteIdea = (id: string) => call('DELETE', `ideas/${id}`)
+  makeRequest('POST', `proposals/${id}/decline`, { reason })
+export const loadIdeas = () => makeRequest<Idea[]>('GET', 'ideas')
+export const sendIdea = (proposer: string, idea: string) => makeRequest('POST', 'ideas', { proposer, idea })
+export const deleteIdea = (id: string) => makeRequest('DELETE', `ideas/${id}`)

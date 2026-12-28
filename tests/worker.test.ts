@@ -39,7 +39,7 @@ afterEach(async () => {
   await reset()
 })
 
-async function call(method: string, path: string, options: { token?: string; body?: unknown; ip?: string; env?: Env } = {}) {
+async function makeRequest(method: string, path: string, options: { token?: string; body?: unknown; ip?: string; env?: Env } = {}) {
   const ctx = createExecutionContext()
   const response = await worker.fetch(
     new Request<unknown, IncomingRequestCfProperties>(`https://api.test/api/${path}`, {
@@ -58,33 +58,33 @@ async function call(method: string, path: string, options: { token?: string; bod
 }
 
 async function logIn(password: string) {
-  const response = await call('POST', 'login', { body: { password } })
+  const response = await makeRequest('POST', 'login', { body: { password } })
   return (await response.json<{ token: string }>()).token
 }
 
-const calendar = async (token: string) => (await call('GET', 'calendar', { token })).json<Calendar>()
+const calendar = async (token: string) => (await makeRequest('GET', 'calendar', { token })).json<Calendar>()
 
 it('refuses requests without a valid token', async () => {
-  expect((await call('GET', 'calendar')).status).toBe(401)
+  expect((await makeRequest('GET', 'calendar')).status).toBe(401)
   const token = await logIn('test-view')
-  expect((await call('GET', 'calendar', { token: token.replace('viewer', 'admin') })).status).toBe(401)
+  expect((await makeRequest('GET', 'calendar', { token: token.replace('viewer', 'admin') })).status).toBe(401)
 })
 
 it('ends sessions when their password changes', async () => {
   const token = await logIn('test-view')
   const changed = { ...env, VIEW_PASSWORD: 'new' }
-  expect((await call('GET', 'calendar', { token, env: changed })).status).toBe(401)
+  expect((await makeRequest('GET', 'calendar', { token, env: changed })).status).toBe(401)
 })
 
 it('never accepts an empty password', async () => {
   const unset = { ...env, ADMIN_PASSWORD: '' }
-  expect((await call('POST', 'login', { body: { password: '' }, env: unset })).status).toBe(401)
+  expect((await makeRequest('POST', 'login', { body: { password: '' }, env: unset })).status).toBe(401)
 })
 
 it('sends friends a busy event without its details', async () => {
   const admin = await logIn('test-admin')
-  expect((await call('POST', 'events', { token: admin, body: trip })).status).toBe(200)
-  const response = await call('GET', 'calendar', { token: await logIn('test-view') })
+  expect((await makeRequest('POST', 'events', { token: admin, body: trip })).status).toBe(200)
+  const response = await makeRequest('GET', 'calendar', { token: await logIn('test-view') })
   const text = await response.text()
   for (const secret of ['Surprise', 'Sam', 'Anchor', 'Alex', '"out"']) expect(text).not.toContain(secret)
   expect(JSON.parse(text).events[0]).toMatchObject({ title: 'Busy', kind: 'busy', startTime: '19:00' })
@@ -94,23 +94,23 @@ it('sends friends a busy event without its details', async () => {
 it('lets only the admin change events', async () => {
   const admin = await logIn('test-admin')
   const viewer = await logIn('test-view')
-  const { id } = await (await call('POST', 'events', { token: admin, body: trip })).json<CalendarEvent>()
-  expect((await call('POST', 'events', { token: viewer, body: trip })).status).toBe(403)
-  expect((await call('PUT', `events/${id}`, { token: viewer, body: trip })).status).toBe(403)
-  expect((await call('DELETE', `events/${id}`, { token: viewer })).status).toBe(403)
+  const { id } = await (await makeRequest('POST', 'events', { token: admin, body: trip })).json<CalendarEvent>()
+  expect((await makeRequest('POST', 'events', { token: viewer, body: trip })).status).toBe(403)
+  expect((await makeRequest('PUT', `events/${id}`, { token: viewer, body: trip })).status).toBe(403)
+  expect((await makeRequest('DELETE', `events/${id}`, { token: viewer })).status).toBe(403)
 
-  await call('PUT', `events/${id}`, { token: admin, body: { ...trip, title: 'Dinner', busy: false } })
+  await makeRequest('PUT', `events/${id}`, { token: admin, body: { ...trip, title: 'Dinner', busy: false } })
   expect((await calendar(viewer)).events[0]).toMatchObject({ title: 'Dinner', people: 'Sam' })
-  await call('DELETE', `events/${id}`, { token: admin })
+  await makeRequest('DELETE', `events/${id}`, { token: admin })
   expect((await calendar(admin)).events).toEqual([])
 })
 
 it('emails a proposal and approves it once', async () => {
   const admin = await logIn('test-admin')
   const viewer = await logIn('test-view')
-  await call('POST', 'events', { token: admin, body: trip })
+  await makeRequest('POST', 'events', { token: admin, body: trip })
   const proposal = { ...trip, title: 'Gig', proposer: 'Ruth', startTime: '20:00' }
-  const proposed = await call('POST', 'proposals', { token: viewer, body: proposal })
+  const proposed = await makeRequest('POST', 'proposals', { token: viewer, body: proposal })
   expect(proposed.status).toBe(200)
   expect(await proposed.text()).toBe('{}')
 
@@ -122,9 +122,9 @@ it('emails a proposal and approves it once', async () => {
   const { proposals } = await calendar(admin)
   expect(proposals).toHaveLength(1)
   const path = `proposals/${proposals[0].id}/approve`
-  expect((await call('POST', path, { token: viewer, body: proposal })).status).toBe(403)
-  expect((await call('POST', path, { token: admin, body: proposal })).status).toBe(200)
-  expect((await call('POST', path, { token: admin, body: proposal })).status).toBe(409)
+  expect((await makeRequest('POST', path, { token: viewer, body: proposal })).status).toBe(403)
+  expect((await makeRequest('POST', path, { token: admin, body: proposal })).status).toBe(200)
+  expect((await makeRequest('POST', path, { token: admin, body: proposal })).status).toBe(409)
   const after = await calendar(admin)
   expect(after.events.map((e) => [e.title, e.proposer])).toEqual([['Surprise party', ''], ['Gig', 'Ruth']])
   expect(after.proposals).toEqual([])
@@ -134,21 +134,21 @@ it('shows friends who suggested a plan, also after an edit', async () => {
   const admin = await logIn('test-admin')
   const viewer = await logIn('test-view')
   const plan = { ...trip, busy: false }
-  await call('POST', 'proposals', { token: viewer, body: { ...plan, proposer: 'Ruth' } })
-  await call('POST', `proposals/${(await calendar(admin)).proposals[0].id}/approve`, { token: admin, body: plan })
+  await makeRequest('POST', 'proposals', { token: viewer, body: { ...plan, proposer: 'Ruth' } })
+  await makeRequest('POST', `proposals/${(await calendar(admin)).proposals[0].id}/approve`, { token: admin, body: plan })
   const [{ id, proposer }] = (await calendar(viewer)).events
   expect(proposer).toBe('Ruth')
-  await call('PUT', `events/${id}`, { token: admin, body: { ...plan, title: 'Dinner' } })
+  await makeRequest('PUT', `events/${id}`, { token: admin, body: { ...plan, title: 'Dinner' } })
   expect((await calendar(viewer)).events[0]).toMatchObject({ title: 'Dinner', proposer: 'Ruth' })
 })
 
 it('counts one like per device, and forgets them with the plan', async () => {
   const [admin, friend] = [await logIn('test-admin'), await logIn('test-view')]
   const add = async (busy: boolean) =>
-    (await (await call('POST', 'events', { token: admin, body: { ...trip, busy } })).json<CalendarEvent>()).id
+    (await (await makeRequest('POST', 'events', { token: admin, body: { ...trip, busy } })).json<CalendarEvent>()).id
   const [open, hidden] = [await add(false), await add(true)]
   const like = (id: string, deviceId: string, liked = true, token = friend) =>
-    call('PUT', `events/${id}/like`, { token, body: { deviceId, liked } })
+    makeRequest('PUT', `events/${id}/like`, { token, body: { deviceId, liked } })
   const [one, two] = [crypto.randomUUID(), crypto.randomUUID()]
 
   await like(open, one)
@@ -162,37 +162,37 @@ it('counts one like per device, and forgets them with the plan', async () => {
   expect((await like('gone', one)).status).toBe(404)
   expect((await like(open, 'x')).status).toBe(400)
   expect((await like(open, one, true, '')).status).toBe(401)
-  await call('PUT', `events/${open}`, { token: admin, body: { ...trip, busy: false, title: 'Dinner' } })
+  await makeRequest('PUT', `events/${open}`, { token: admin, body: { ...trip, busy: false, title: 'Dinner' } })
   expect((await calendar(friend)).events.find((e) => e.id === open)?.likes).toBe(1)
-  await call('PUT', `events/${open}`, { token: admin, body: trip })
+  await makeRequest('PUT', `events/${open}`, { token: admin, body: trip })
   expect((await calendar(friend)).events.map((e) => e.likes)).toEqual([0, 0])
-  await call('DELETE', `events/${open}`, { token: admin })
+  await makeRequest('DELETE', `events/${open}`, { token: admin })
   expect((await env.DB.prepare('SELECT * FROM likes').all()).results).toEqual([])
 })
 
 it('keeps a plan private and tentative when the friend asks', async () => {
   const admin = await logIn('test-admin')
   const viewer = await logIn('test-view')
-  await call('POST', 'proposals', { token: viewer, body: { ...trip, proposer: 'Ruth', email: 'ruth@example.com' } })
+  await makeRequest('POST', 'proposals', { token: viewer, body: { ...trip, proposer: 'Ruth', email: 'ruth@example.com' } })
   const asked = JSON.parse(String(resend.mock.calls[0][1]?.body)).text
   expect(asked).toContain('It is tentative.')
   expect(asked).toContain('Private: they asked')
   const [proposal] = (await calendar(admin)).proposals
   expect(proposal).toMatchObject({ title: trip.title, tentative: true, busy: true })
 
-  await call('POST', `proposals/${proposal.id}/approve`, { token: admin, body: proposal })
+  await makeRequest('POST', `proposals/${proposal.id}/approve`, { token: admin, body: proposal })
   expect(JSON.parse(String(resend.mock.calls[1][1]?.body)).text).toContain('shows on the calendar as "Busy"')
   expect((await calendar(admin)).events[0]).toMatchObject({ title: trip.title, tentative: true, busy: true })
-  const seen = await (await call('GET', 'calendar', { token: viewer })).text()
+  const seen = await (await makeRequest('GET', 'calendar', { token: viewer })).text()
   for (const secret of ['Surprise', 'Sam', 'Anchor', 'Alex', 'Ruth']) expect(seen).not.toContain(secret)
 })
 
 it('keeps a proposal when the email fails, and declines it', async () => {
   resend.mockRejectedValue(new Error('down'))
   const admin = await logIn('test-admin')
-  expect((await call('POST', 'proposals', { token: admin, body: { ...trip, proposer: 'Ruth' } })).status).toBe(200)
+  expect((await makeRequest('POST', 'proposals', { token: admin, body: { ...trip, proposer: 'Ruth' } })).status).toBe(200)
   const [proposal] = (await calendar(admin)).proposals
-  expect((await call('POST', `proposals/${proposal.id}/decline`, { token: admin, body: { reason: '' } })).status).toBe(200)
+  expect((await makeRequest('POST', `proposals/${proposal.id}/decline`, { token: admin, body: { reason: '' } })).status).toBe(200)
   const after = await calendar(admin)
   expect([after.events, after.proposals]).toEqual([[], []])
 })
@@ -201,17 +201,17 @@ it('emails the friend once when their plan is accepted, and forgets the address'
   const admin = await logIn('test-admin')
   const viewer = await logIn('test-view')
   const plan = { ...trip, title: 'Gig', people: '', busy: false, tentative: false }
-  await call('POST', 'proposals', { token: viewer, body: { ...plan, proposer: 'Ruth', email: 'ruth@example.com' } })
+  await makeRequest('POST', 'proposals', { token: viewer, body: { ...plan, proposer: 'Ruth', email: 'ruth@example.com' } })
   const asked = JSON.parse(String(resend.mock.calls[0][1]?.body)).text
   expect(asked).toMatch(/^Ruth proposed "Gig"\.\n\nWhen: .+\nWhere: The Anchor\nNote: .+\n\nIt does not overlap/)
-  expect(await (await call('GET', 'calendar', { token: viewer })).text()).not.toContain('ruth@example.com')
+  expect(await (await makeRequest('GET', 'calendar', { token: viewer })).text()).not.toContain('ruth@example.com')
   const [proposal] = (await calendar(admin)).proposals
   expect(proposal.email).toBe('ruth@example.com')
 
   resend.mockClear()
   const path = `proposals/${proposal.id}/approve`
-  await call('POST', path, { token: admin, body: { ...plan, startTime: '20:00' } })
-  await call('POST', path, { token: admin, body: plan })
+  await makeRequest('POST', path, { token: admin, body: { ...plan, startTime: '20:00' } })
+  await makeRequest('POST', path, { token: admin, body: plan })
   expect(resend).toHaveBeenCalledTimes(1)
   const email = JSON.parse(String(resend.mock.calls[0][1]?.body))
   expect(email).toMatchObject({
@@ -226,9 +226,9 @@ it('emails the friend once when their plan is accepted, and forgets the address'
 
 it('emails the friend the reason for a decline, and forgets the address', async () => {
   const admin = await logIn('test-admin')
-  await call('POST', 'proposals', { token: admin, body: { ...trip, proposer: 'Ruth', email: 'ruth@example.com' } })
+  await makeRequest('POST', 'proposals', { token: admin, body: { ...trip, proposer: 'Ruth', email: 'ruth@example.com' } })
   resend.mockClear()
-  await call('POST', `proposals/${(await calendar(admin)).proposals[0].id}/decline`, {
+  await makeRequest('POST', `proposals/${(await calendar(admin)).proposals[0].id}/decline`, {
     token: admin,
     body: { reason: 'Out of town' },
   })
@@ -242,20 +242,20 @@ it('emails the friend the reason for a decline, and forgets the address', async 
 
 it('sends no email when a friend leaves the address out', async () => {
   const admin = await logIn('test-admin')
-  await call('POST', 'proposals', { token: admin, body: { ...trip, proposer: 'Ruth', email: '' } })
+  await makeRequest('POST', 'proposals', { token: admin, body: { ...trip, proposer: 'Ruth', email: '' } })
   resend.mockClear()
   const [proposal] = (await calendar(admin)).proposals
-  expect((await call('POST', `proposals/${proposal.id}/approve`, { token: admin, body: trip })).status).toBe(200)
+  expect((await makeRequest('POST', `proposals/${proposal.id}/approve`, { token: admin, body: trip })).status).toBe(200)
   expect(resend).not.toHaveBeenCalled()
 })
 
 it('logs a failed email without the address', async () => {
   const log = vi.spyOn(console, 'error').mockImplementation(() => {})
   const admin = await logIn('test-admin')
-  await call('POST', 'proposals', { token: admin, body: { ...trip, proposer: 'Ruth', email: 'ruth@example.com' } })
+  await makeRequest('POST', 'proposals', { token: admin, body: { ...trip, proposer: 'Ruth', email: 'ruth@example.com' } })
   resend.mockImplementation(async () => new Response('ruth@example.com is not allowed', { status: 403 }))
   const [proposal] = (await calendar(admin)).proposals
-  await call('POST', `proposals/${proposal.id}/decline`, { token: admin, body: { reason: 'Away' } })
+  await makeRequest('POST', `proposals/${proposal.id}/decline`, { token: admin, body: { reason: 'Away' } })
   expect(log.mock.calls).toEqual([[expect.stringContaining('Resend said: (address) is not allowed')]])
   log.mockRestore()
 })
@@ -263,7 +263,7 @@ it('logs a failed email without the address', async () => {
 it('refuses anything but one plain address', async () => {
   const token = await logIn('test-view')
   for (const email of ['ruth', 'a@b.co, c@d.co', 'Ruth <a@b.co>', 'a@b']) {
-    expect((await call('POST', 'proposals', { token, body: { ...trip, proposer: 'Ruth', email } })).status).toBe(400)
+    expect((await makeRequest('POST', 'proposals', { token, body: { ...trip, proposer: 'Ruth', email } })).status).toBe(400)
   }
 })
 
@@ -271,12 +271,12 @@ it('stores no address until a sender is set', async () => {
   const admin = await logIn('test-admin')
   const unset = { ...env, EMAIL_FROM: '' }
   const body = { ...trip, proposer: 'Ruth', email: 'ruth@example.com' }
-  expect((await call('POST', 'proposals', { token: admin, body, env: unset })).status).toBe(200)
+  expect((await makeRequest('POST', 'proposals', { token: admin, body, env: unset })).status).toBe(200)
   expect((await calendar(admin)).proposals[0].email).toBeNull()
 })
 
 it('limits wrong passwords per address, and good ones do not reset the count', async () => {
-  const attempt = (password: string, ip: string) => call('POST', 'login', { body: { password }, ip })
+  const attempt = (password: string, ip: string) => makeRequest('POST', 'login', { body: { password }, ip })
   for (let i = 0; i < 10; i++) {
     expect((await attempt('wrong', `2001:db8::${i}`)).status).toBe(401)
     if (i < 9) expect((await attempt('test-view', '2001:db8::1')).status).toBe(200)
@@ -287,30 +287,30 @@ it('limits wrong passwords per address, and good ones do not reset the count', a
 
 it('refuses oversized bodies', async () => {
   const body = { password: 'x'.repeat(20_000) }
-  expect((await call('POST', 'login', { body })).status).toBe(413)
+  expect((await makeRequest('POST', 'login', { body })).status).toBe(413)
 })
 
 it('takes ideas from friends, and only the admin can read and delete them', async () => {
   const [friend, admin] = [await logIn('test-view'), await logIn('test-admin')]
-  await call('POST', 'ideas', { token: friend, body: { proposer: 'Rita', idea: ' Dark mode\nplease ' } })
-  await call('POST', 'ideas', { token: friend, body: { proposer: 'Joe', idea: 'Photos' } })
-  const read = async () => (await call('GET', 'ideas', { token: admin })).json<Idea[]>()
+  await makeRequest('POST', 'ideas', { token: friend, body: { proposer: 'Rita', idea: ' Dark mode\nplease ' } })
+  await makeRequest('POST', 'ideas', { token: friend, body: { proposer: 'Joe', idea: 'Photos' } })
+  const read = async () => (await makeRequest('GET', 'ideas', { token: admin })).json<Idea[]>()
 
-  expect((await call('GET', 'ideas', { token: friend })).status).toBe(403)
+  expect((await makeRequest('GET', 'ideas', { token: friend })).status).toBe(403)
   const list = await read()
   expect(list.map(({ name, text }) => [name, text]).sort()).toEqual([['Joe', 'Photos'], ['Rita', 'Dark mode\nplease']])
 
   const { id } = list.find((idea) => idea.text === 'Photos')!
-  expect((await call('DELETE', `ideas/${id}`, { token: friend })).status).toBe(403)
+  expect((await makeRequest('DELETE', `ideas/${id}`, { token: friend })).status).toBe(403)
   expect(await read()).toHaveLength(2)
-  await call('DELETE', `ideas/${id}`, { token: admin })
+  await makeRequest('DELETE', `ideas/${id}`, { token: admin })
   expect((await read()).map((idea) => idea.text)).toEqual(['Dark mode\nplease'])
 })
 
 it('refuses an idea that is empty, too long, without a name, or without the password', async () => {
   const token = await logIn('test-view')
-  expect((await call('POST', 'ideas', { token, body: { proposer: 'Rita', idea: ' ' } })).status).toBe(400)
-  expect((await call('POST', 'ideas', { token, body: { proposer: 'Rita', idea: 'x'.repeat(1001) } })).status).toBe(400)
-  expect((await call('POST', 'ideas', { token, body: { idea: 'Photos' } })).status).toBe(400)
-  expect((await call('POST', 'ideas', { body: { proposer: 'Rita', idea: 'Photos' } })).status).toBe(401)
+  expect((await makeRequest('POST', 'ideas', { token, body: { proposer: 'Rita', idea: ' ' } })).status).toBe(400)
+  expect((await makeRequest('POST', 'ideas', { token, body: { proposer: 'Rita', idea: 'x'.repeat(1001) } })).status).toBe(400)
+  expect((await makeRequest('POST', 'ideas', { token, body: { idea: 'Photos' } })).status).toBe(400)
+  expect((await makeRequest('POST', 'ideas', { body: { proposer: 'Rita', idea: 'Photos' } })).status).toBe(401)
 })
