@@ -6,6 +6,8 @@
   --rule: #bfcdec;
   --tomato: #c93620;
   --cobalt: #2546c0;
+  /* Only for the main button on a month's colour. No type of plan uses it. */
+  --coral: #ff7a62;
   --display: 'Bowlby One', 'Arial Black', sans-serif;
 
   /* Room the phone needs at each side. On an iPhone Duo the clock and camera float over the
@@ -96,8 +98,8 @@ button:disabled {
 .top .primary,
 .login .primary,
 .about header .primary {
-  border-color: #f6b72b;
-  background: #f6b72b;
+  border-color: var(--coral);
+  background: var(--coral);
   color: var(--ink);
 }
 
