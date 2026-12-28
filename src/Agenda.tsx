@@ -47,7 +47,7 @@ export function AgendaRow({ event, events, onEvent, onLiked }: RowProps) {
           )}
         </span>
       </button>
-      {!event.busy && <LikeButton compact event={event} onLiked={onLiked} />}
+      {!event.busy && <LikeButton event={event} onLiked={onLiked} />}
     </li>
   )
 }

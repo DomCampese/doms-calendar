@@ -214,22 +214,30 @@ export function App() {
         <Dialog key={panel.event.id} title={panel.event.title} onClose={closePanel}>
           <EventCard event={panel.event} />
           <Clashes events={clashesWith(panel.event, events)} onEvent={openEvent} />
-          {isAdmin ? (
-            <AdminActions
-              event={latest(panel.event)}
-              onLiked={showLikes}
-              onEdit={() => setPanel({ name: 'form', start: asInput(panel.event), editingId: panel.event.id })}
-              onDeleted={async () => {
-                await refresh()
-                closePanel()
-              }}
-            />
-          ) : (
+          <div class="plan-actions">
             <div class="actions">
-              <LikePlan event={latest(panel.event)} onLiked={showLikes} />
-              <SharePlan event={panel.event} />
+              {isAdmin && (
+                <button
+                  type="button"
+                  class="primary"
+                  onClick={() => setPanel({ name: 'form', start: asInput(panel.event), editingId: panel.event.id })}
+                >
+                  Edit
+                </button>
+              )}
+              {!panel.event.busy && <ShareButton title={panel.event.title} path={PLAN_HASH + panel.event.id} />}
+              {isAdmin && (
+                <DeleteButton
+                  id={panel.event.id}
+                  onDeleted={async () => {
+                    await refresh()
+                    closePanel()
+                  }}
+                />
+              )}
             </div>
-          )}
+            {!panel.event.busy && <LikeButton event={latest(panel.event)} onLiked={showLikes} />}
+          </div>
         </Dialog>
       )}
 
@@ -330,25 +338,12 @@ function EventCard({ event }: { event: Omit<CalendarEvent, 'likes'> }) {
 }
 
 // Friends would only see "Busy" at a private plan's link.
-const SharePlan = ({ event }: { event: CalendarEvent }) =>
-  event.busy ? null : <ShareButton title={event.title} path={PLAN_HASH + event.id} />
-
-const LikePlan = (props: { event: CalendarEvent; onLiked(id: string, likes: number): void }) =>
-  props.event.busy ? null : <LikeButton {...props} />
-
-interface AdminActionsProps {
-  event: CalendarEvent
-  onLiked(id: string, likes: number): void
-  onEdit(): void
-  onDeleted(): Promise<void>
-}
-
-function AdminActions({ event, onLiked, onEdit, onDeleted }: AdminActionsProps) {
+function DeleteButton({ id, onDeleted }: { id: string; onDeleted(): Promise<void> }) {
   const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState('')
   async function remove() {
     try {
-      await api.deleteEvent(event.id)
+      await api.deleteEvent(id)
       await onDeleted()
     } catch (problem) {
       setError((problem as Error).message)
@@ -356,15 +351,10 @@ function AdminActions({ event, onLiked, onEdit, onDeleted }: AdminActionsProps) 
   }
   return (
     <>
+      {confirming
+        ? <button type="button" class="danger" onClick={() => void remove()}>Yes, delete it</button>
+        : <button type="button" onClick={() => setConfirming(true)}>Delete</button>}
       {error && <p class="error" role="alert">{error}</p>}
-      <div class="actions">
-        <LikePlan event={event} onLiked={onLiked} />
-        <button type="button" class="primary" onClick={onEdit}>Edit</button>
-        <SharePlan event={event} />
-        {confirming
-          ? <button type="button" class="danger" onClick={() => void remove()}>Yes, delete it</button>
-          : <button type="button" onClick={() => setConfirming(true)}>Delete</button>}
-      </div>
     </>
   )
 }
