@@ -25,6 +25,9 @@ import { MonthGrid } from './MonthGrid'
 import { PosterArt, POSTERS, usePageGround } from './posters'
 import { ShareButton } from './ShareButton'
 import { Version } from './Version'
+import './clash.css'
+import './kinds.css'
+import './App.css'
 
 type Panel =
   | { name: 'day'; date: string }

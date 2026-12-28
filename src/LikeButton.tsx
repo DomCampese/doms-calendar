@@ -2,6 +2,7 @@ import { useRef, useState } from 'preact/hooks'
 import type { CalendarEvent } from '../shared/events'
 import * as api from './api'
 import { Confetti } from './Confetti'
+import './LikeButton.css'
 
 const LIKED_KEY = 'doms-calendar-likes'
 

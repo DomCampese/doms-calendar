@@ -1,0 +1,13 @@
+.version {
+  max-width: 1280px;
+  margin: 16px auto 0;
+  color: var(--ground-text);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 760px) {
+  .version {
+    margin: 0;
+    padding: 14px calc(20px + var(--safe-right)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(20px + var(--safe-left));
+  }
+}

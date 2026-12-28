@@ -2,6 +2,8 @@ import { formatDate, formatTime } from '../shared/dates'
 import { isPrivate, type CalendarEvent } from '../shared/events'
 import { layOutWeek, monthOf, shownOn, weeksOf, type Month } from '../shared/month'
 import { Lock } from './Lock'
+import './kinds.css'
+import './MonthGrid.css'
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const MAX_LANES = 4

@@ -1,0 +1,46 @@
+.login .primary {
+  background: var(--banana);
+  color: var(--ink);
+}
+
+.login .primary:hover:not(:disabled) {
+  background: var(--paper);
+}
+
+.login {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.login .poster-art {
+  z-index: auto;
+  position: static;
+  height: auto;
+  max-height: 55dvh;
+}
+
+.login form {
+  width: min(520px, 100%);
+  padding: max(4vw, 24px);
+  padding-inline: calc(max(4vw, 24px) + var(--safe-left)) calc(max(4vw, 24px) + var(--safe-right));
+}
+
+.login h1 {
+  margin-bottom: 12px;
+  font-size: clamp(3rem, 8vw, 5rem);
+  line-height: 0.95;
+}
+
+.login input {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.login a {
+  justify-self: start;
+  padding-block: 10px;
+  color: inherit;
+}

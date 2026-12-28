@@ -1,4 +1,6 @@
 import { PosterArt, POSTERS, usePageGround } from './posters'
+import './kinds.css'
+import './About.css'
 
 const CALENDAR_URL = import.meta.env.BASE_URL
 

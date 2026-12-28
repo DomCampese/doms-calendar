@@ -1,0 +1,40 @@
+.idea {
+  margin-top: 22px;
+  padding-top: 12px;
+  border-top: 2px solid var(--rule);
+}
+
+.idea .plain {
+  padding: 0;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ideas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ideas li {
+  display: flex;
+  align-items: start;
+  padding: 12px 0;
+  gap: 10px;
+  border-top: 2px solid var(--rule);
+}
+
+.ideas div {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.ideas small {
+  display: block;
+  color: var(--faded);
+}
+
+.ideas p {
+  margin: 0;
+}

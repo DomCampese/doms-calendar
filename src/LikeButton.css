@@ -1,0 +1,47 @@
+.thumb {
+  width: 1.125em;
+  height: 1.125em;
+  vertical-align: -0.18em;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.like {
+  min-width: 66px;
+  padding-inline: 8px;
+}
+
+.like b {
+  margin-left: 6px;
+}
+
+.like[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--banana);
+}
+
+.like[aria-pressed='true'] .thumb {
+  fill: var(--paper);
+}
+
+.cheer[aria-pressed='true'] .thumb {
+  animation: cheer 0.6s ease-out;
+}
+
+@keyframes cheer {
+  30% {
+    transform: translateY(-9px) rotate(-22deg) scale(1.5);
+  }
+
+  60% {
+    transform: translateY(0) rotate(10deg) scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cheer[aria-pressed='true'] .thumb {
+    animation: none;
+  }
+}

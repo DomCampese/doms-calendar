@@ -1,0 +1,107 @@
+.weekdays,
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.weekdays {
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.weekdays span {
+  padding: 8px 10px;
+}
+
+.week {
+  min-height: 148px;
+  grid-template-rows: 48px repeat(4, auto) minmax(26px, 1fr);
+  row-gap: 3px;
+  border-bottom: 2px solid var(--rule);
+}
+
+.day {
+  display: flex;
+  grid-row: 1 / -1;
+  min-height: 0;
+  padding: 6px 10px;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  border: 0;
+  border-right: 2px solid var(--rule);
+  border-radius: 0;
+}
+
+.day:nth-child(7) {
+  border-right: 0;
+}
+
+.day:hover {
+  background: #e2eafb;
+}
+
+.number {
+  font: 400 1.625rem/1.35 var(--display);
+}
+
+.day.past .number {
+  color: #747da3;
+}
+
+.day.outside .number {
+  color: #98a2c6;
+  font-size: 1.125rem;
+}
+
+.day[aria-current] .number {
+  margin-left: -5px;
+  padding: 0 8px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.more {
+  font-size: 0.875rem;
+}
+
+.week .bar {
+  z-index: 1;
+  display: block;
+  min-height: 26px;
+  margin-inline: 5px;
+  padding: 0 7px;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 22px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.week .bar:hover {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.week .bar small {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.week .continued {
+  margin-left: 0;
+  border-left-width: 0;
+  border-radius: 0 4px 4px 0;
+}
+
+.week .continues {
+  margin-right: 0;
+  border-right-width: 0;
+  border-radius: 4px 0 0 4px;
+}
+
+.week .continued.continues {
+  border-radius: 0;
+}

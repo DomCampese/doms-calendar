@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import { LIMITS, type Idea } from '../shared/events'
 import * as api from './api'
+import './Ideas.css'
 
 const focus = (box: HTMLTextAreaElement | null) => box?.focus()
 

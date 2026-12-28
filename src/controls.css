@@ -1,0 +1,118 @@
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  background: transparent;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+a.button {
+  display: inline-grid;
+  min-height: 48px;
+  padding: 0 20px;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.primary {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--cobalt);
+}
+
+.danger {
+  border-color: var(--tomato);
+  background: var(--tomato);
+  color: #fff;
+}
+
+.error {
+  margin: 0;
+  padding: 10px 12px;
+  background: #fff;
+  color: #a52613;
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.actions .error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+form {
+  display: grid;
+  gap: 14px;
+}
+
+form label {
+  display: grid;
+  gap: 4px;
+  font-weight: 700;
+}
+
+input:not([type='checkbox'], [type='radio']),
+textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 11px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: #fff;
+  font-weight: 500;
+}
+
+/* Safari on iOS gives date and time inputs their own minimum width, which overflows the form. */
+input:is([type='date'], [type='time']) {
+  display: block;
+  appearance: none;
+  text-align: left;
+}
+
+::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+textarea {
+  resize: vertical;
+}
+
+fieldset {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 0;
+}
+
+legend {
+  padding: 0 0 4px;
+  font-weight: 700;
+}

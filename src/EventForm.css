@@ -1,0 +1,96 @@
+.event-form {
+  margin-bottom: -22px;
+}
+
+.submit {
+  position: sticky;
+  z-index: 1;
+  /* Sticky offsets start inside the dialog's 22px bottom padding. */
+  bottom: -22px;
+  display: grid;
+  padding-block: 12px 22px;
+  gap: 10px;
+  background: var(--paper);
+}
+
+.audience {
+  display: flex;
+  padding-top: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 2px solid var(--rule);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.audience p {
+  margin: 0;
+}
+
+.audience button {
+  flex: none;
+  padding: 0;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+}
+
+.chip span {
+  display: grid;
+  min-height: 44px;
+  padding: 0 11px;
+  align-items: center;
+  border: 2px solid var(--fill);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.chip :checked + span {
+  background: var(--fill);
+  color: var(--on-fill);
+}
+
+.chip :focus-visible + span {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+form .switch {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+}
+
+.switch input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--ink);
+}
+
+.event-form small {
+  color: var(--faded);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.switch small {
+  display: block;
+  color: var(--faded);
+  font-size: 0.875rem;
+  font-weight: 500;
+}

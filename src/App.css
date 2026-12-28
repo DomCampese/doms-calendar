@@ -1,0 +1,266 @@
+.top .primary {
+  background: var(--banana);
+  color: var(--ink);
+}
+
+.top .primary:hover:not(:disabled) {
+  background: var(--paper);
+}
+
+.page {
+  min-height: 100vh;
+  padding: 0 calc(max(3vw, 16px) + var(--safe-right)) 48px calc(max(3vw, 16px) + var(--safe-left));
+  background: var(--ground);
+}
+
+.top,
+.sheet,
+.banner {
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-block: 18px;
+  color: var(--ground-text);
+}
+
+.top h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-right: auto;
+}
+
+.admin-tag {
+  padding: 5px 8px;
+  font-size: 0.8em;
+  border-radius: 4px;
+  background: var(--ground-text);
+  color: var(--ground);
+}
+
+.top .plain {
+  color: inherit;
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.views {
+  display: flex;
+}
+
+.views button:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.views button:last-child {
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+}
+
+.views [aria-pressed='true'] {
+  border-color: var(--ground-text);
+  background: var(--ground-text);
+  color: var(--ground);
+}
+
+.banner {
+  margin-bottom: 16px;
+}
+
+.sheet {
+  background: var(--paper);
+}
+
+[data-view='month'] .list-view,
+[data-view='list'] .month-view {
+  display: none;
+}
+
+.poster {
+  position: relative;
+  display: flex;
+  height: clamp(200px, 19vw, 244px);
+  padding: 20px 24px;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--ground);
+  color: var(--ground-text);
+}
+
+.poster h2 {
+  font-size: clamp(2.5rem, 6.4vw, 5.25rem);
+  line-height: 0.95;
+}
+
+.poster h2 span {
+  display: block;
+  font-size: 0.4em;
+  line-height: 1.4;
+}
+
+.poster nav {
+  display: flex;
+  gap: 8px;
+}
+
+.poster nav button {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.poster nav button:disabled {
+  opacity: 1;
+  color: var(--faded);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 16px 20px;
+  font-size: 0.9375rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend i {
+  width: 28px;
+  height: 16px;
+}
+
+/* The key would otherwise jump when the plans arrive. */
+.sheet[aria-busy='true'] footer {
+  visibility: hidden;
+}
+
+.day-list {
+  margin-bottom: 16px;
+}
+
+.details {
+  display: grid;
+  margin: 0 0 18px;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+}
+
+.details dt {
+  color: var(--faded);
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The like button keeps its place on the right when the others need two lines. */
+.plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 8px;
+}
+
+.plan-actions .actions {
+  flex: 1;
+  gap: 8px;
+}
+
+.plan-actions .actions button {
+  padding-inline: 10px;
+}
+
+.plan-actions > .error {
+  flex-basis: 100%;
+}
+
+.proposal {
+  padding-block: 18px;
+  border-top: 2px solid var(--rule);
+}
+
+.proposal h3 {
+  font-size: 1.125rem;
+}
+
+.proposal > p {
+  margin: 4px 0 10px;
+}
+
+.details + .clash {
+  margin-bottom: 14px;
+}
+
+/* The admin has more links than fit beside the title. */
+@media (max-width: 1320px) {
+  .top:has(.admin-tag) h1 {
+    width: 100%;
+  }
+
+  .top:has(.admin-tag) .primary {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 1000px) {
+  .top .plain {
+    padding-inline: 0;
+    margin-inline: 6px;
+  }
+}
+
+@media (max-width: 760px) {
+  .views,
+  .page .month-view {
+    display: none;
+  }
+
+  .page .list-view {
+    display: block;
+  }
+
+  .page {
+    padding-inline: 0;
+    padding-bottom: 0;
+  }
+
+  .top {
+    padding: 14px calc(16px + var(--safe-right)) 14px calc(16px + var(--safe-left));
+  }
+
+  .top h1 {
+    width: 100%;
+  }
+
+  .top .primary {
+    margin-left: auto;
+  }
+
+  .top .plain {
+    margin-inline: 0 12px;
+  }
+
+  .banner {
+    padding-inline: calc(12px + var(--safe-left)) calc(12px + var(--safe-right));
+  }
+
+  .legend {
+    padding-inline: calc(20px + var(--safe-left)) calc(20px + var(--safe-right));
+  }
+}

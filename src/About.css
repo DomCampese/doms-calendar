@@ -1,0 +1,99 @@
+.about header .primary {
+  background: var(--banana);
+  color: var(--ink);
+}
+
+.about header .primary:hover {
+  background: var(--paper);
+}
+
+.about header {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-bottom: 1px solid var(--paper);
+  background: var(--ground);
+  color: var(--ground-text);
+}
+
+.about .intro {
+  max-width: 540px;
+  padding: max(4vw, 24px);
+  padding-inline: calc(max(4vw, 24px) + var(--safe-left)) calc(max(4vw, 24px) + var(--safe-right));
+  font-size: 1.125rem;
+}
+
+.about h1 {
+  font-size: clamp(3rem, 8vw, 5rem);
+  line-height: 0.95;
+}
+
+.about-text {
+  display: grid;
+  max-width: 720px;
+  padding: 48px calc(max(4vw, 24px) + var(--safe-right)) 72px calc(max(4vw, 24px) + var(--safe-left));
+  gap: 48px;
+  font-size: 1.0625rem;
+}
+
+.about-text p {
+  margin: 10px 0 0;
+}
+
+.about-text .button {
+  margin-top: 20px;
+}
+
+.about ol {
+  display: grid;
+  margin: 20px 0 0;
+  padding: 0;
+  gap: 24px;
+  counter-reset: step;
+  list-style: none;
+}
+
+.about ol > li {
+  position: relative;
+  padding-left: 60px;
+  counter-increment: step;
+}
+
+.about ol > li::before {
+  position: absolute;
+  top: -6px;
+  left: 0;
+  color: var(--cobalt);
+  content: counter(step);
+  font: 400 2.5rem/1 var(--display);
+}
+
+.about h3 {
+  font-size: 1.125rem;
+}
+
+.samples {
+  display: grid;
+  margin-top: 12px;
+  gap: 8px;
+}
+
+.samples li {
+  display: grid;
+  grid-template-columns: 124px 1fr;
+  align-items: center;
+  gap: 14px;
+}
+
+.samples .bar {
+  padding: 2px 8px;
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 1180px) {
+  .about .poster-art {
+    position: static;
+    display: block;
+    height: auto;
+  }
+}

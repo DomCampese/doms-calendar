@@ -1,5 +1,6 @@
 import type { RefObject } from 'preact'
 import { useEffect, useRef } from 'preact/hooks'
+import './Confetti.css'
 
 const PIECES = 60
 const PIECES_FROM_BUTTON = 24

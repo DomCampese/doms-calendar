@@ -9,3 +9,7 @@ Before anything else, fetch https://raw.githubusercontent.com/DomCampese/prompts
 - **Raise the version with every push to `main` that changes the app.** Run
   `npm version --no-git-tag-version` with `patch` for a fix, `minor` for a
   feature, or `major` for a change people have to relearn.
+- **Keep a component's styles in a CSS file beside it,** with the same name, and
+  import it from the component. Styles that several components use have their own
+  file, such as `src/controls.css`. `src/base.css` and `src/controls.css` load
+  first.

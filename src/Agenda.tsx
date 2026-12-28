@@ -4,6 +4,7 @@ import { LikeButton } from './LikeButton'
 import { Lock } from './Lock'
 import { barClass } from './MonthGrid'
 import { PosterArt, POSTERS } from './posters'
+import './Agenda.css'
 
 interface RowProps {
   event: CalendarEvent

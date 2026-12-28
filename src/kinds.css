@@ -1,0 +1,53 @@
+.kind-trip {
+  --fill: #2546c0;
+  --on-fill: #fff;
+}
+
+.kind-out {
+  --fill: #c93620;
+  --on-fill: #fff;
+}
+
+.kind-hangout {
+  --fill: #8cc4ee;
+  --on-fill: #131c46;
+}
+
+.kind-party {
+  --fill: #7a3cae;
+  --on-fill: #fff;
+}
+
+.kind-family {
+  --fill: #1c7348;
+  --on-fill: #fff;
+}
+
+.kind-work {
+  --fill: var(--banana);
+  --on-fill: #131c46;
+}
+
+.kind-other {
+  --fill: #f3a3b7;
+  --on-fill: #131c46;
+}
+
+.bar {
+  border: 2px solid var(--fill);
+  border-radius: 4px;
+  background: var(--fill);
+  color: var(--on-fill);
+}
+
+.bar.tentative {
+  border-style: dashed;
+  background: color-mix(in srgb, var(--fill) 14%, var(--paper));
+  color: var(--ink);
+}
+
+.bar.kind-busy {
+  border: 2px solid #7d88b0;
+  background: repeating-linear-gradient(-45deg, #cbd7f0 0 6px, #edf2fc 6px 12px);
+  color: var(--ink);
+}

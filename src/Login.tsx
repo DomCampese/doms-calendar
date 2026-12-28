@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks'
 import { logIn } from './api'
 import { PosterArt, POSTERS } from './posters'
+import './Login.css'
 
 export function Login({ month, onDone }: { month: number; onDone(): void }) {
   const [error, setError] = useState('')

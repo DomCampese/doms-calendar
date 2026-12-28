@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks'
 import { LIMITS, type CalendarEvent } from '../shared/events'
 import { everyone, joinPeople, samePerson, SEPARATOR, splitPeople } from '../shared/people'
+import './PeopleField.css'
 
 interface Props {
   people: string
