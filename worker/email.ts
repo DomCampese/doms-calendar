@@ -18,7 +18,7 @@ const SHARED_SENDER = 'onboarding@resend.dev'
 
 export const canEmailFriends = (env: Env) => Boolean(env.EMAIL_FROM)
 
-const NO_REPLIES = 'Replies to this email go nowhere. Message Dom instead.'
+const NO_REPLIES = "Please don't reply to this email. Message Dom instead."
 
 export function acceptedEmail(env: Env, to: string, event: EventInput): Email {
   const details = [
