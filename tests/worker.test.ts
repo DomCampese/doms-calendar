@@ -126,8 +126,20 @@ it('emails a proposal and approves it once', async () => {
   expect((await call('POST', path, { token: admin, body: proposal })).status).toBe(200)
   expect((await call('POST', path, { token: admin, body: proposal })).status).toBe(409)
   const after = await calendar(admin)
-  expect(after.events.map((e) => e.title)).toEqual(['Surprise party', 'Gig'])
+  expect(after.events.map((e) => [e.title, e.proposer])).toEqual([['Surprise party', ''], ['Gig', 'Ruth']])
   expect(after.proposals).toEqual([])
+})
+
+it('shows friends who suggested a plan, also after an edit', async () => {
+  const admin = await logIn('test-admin')
+  const viewer = await logIn('test-view')
+  const plan = { ...trip, busy: false }
+  await call('POST', 'proposals', { token: viewer, body: { ...plan, proposer: 'Ruth' } })
+  await call('POST', `proposals/${(await calendar(admin)).proposals[0].id}/approve`, { token: admin, body: plan })
+  const [{ id, proposer }] = (await calendar(viewer)).events
+  expect(proposer).toBe('Ruth')
+  await call('PUT', `events/${id}`, { token: admin, body: { ...plan, title: 'Dinner' } })
+  expect((await calendar(viewer)).events[0]).toMatchObject({ title: 'Dinner', proposer: 'Ruth' })
 })
 
 it('keeps a plan private and tentative when the friend asks', async () => {

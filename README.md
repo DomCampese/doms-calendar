@@ -24,8 +24,8 @@ signed out.
 ## Rules
 
 - **A private event's details stay on the server.** Friends see it as "Busy",
-  and the code calls it `busy`. The Worker blanks the title,
-  type, people, place and notes before answering a friend (`hideDetails`).
+  and the code calls it `busy`. The Worker blanks the title, type, people,
+  place, notes and who suggested it before answering a friend (`hideDetails`).
 - **Dates and times have no time zone.** They are the local time where the
   event happens.
 - **An event that ends by 6am is drawn on the evening before.** It does not

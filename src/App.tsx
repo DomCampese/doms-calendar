@@ -313,6 +313,7 @@ function EventCard({ event }: { event: CalendarEvent }) {
       {event.kind !== 'busy' && <><dt>Type</dt><dd>{KIND_LABELS[event.kind]}</dd></>}
       {event.people && <><dt>With</dt><dd>{event.people}</dd></>}
       {event.place && <><dt>Where</dt><dd>{event.place}</dd></>}
+      {event.proposer && <><dt>Suggested by</dt><dd>{event.proposer}</dd></>}
       {event.notes && <><dt>Notes</dt><dd class="notes">{event.notes}</dd></>}
       {isPrivate(event) && <><dt>Private</dt><dd>Friends only see "Busy" and when it is</dd></>}
     </dl>
@@ -370,7 +371,6 @@ function ProposalCard({ proposal, clashes, onApprove, onAnswered }: ProposalProp
   return (
     <article class="proposal">
       <h3>{proposal.title}</h3>
-      <p>From {proposal.proposer}</p>
       {proposal.email && <p>Your answer will be emailed to {proposal.email}.</p>}
       <EventCard event={proposal} />
       <Clashes events={clashes} />
