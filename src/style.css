@@ -98,7 +98,6 @@ button:disabled {
 .top .primary,
 .login .primary,
 .about header .primary {
-  border-color: var(--banana);
   background: var(--banana);
   color: var(--ink);
 }
@@ -106,7 +105,6 @@ button:disabled {
 .top .primary:hover:not(:disabled),
 .login .primary:hover:not(:disabled),
 .about header .primary:hover {
-  border-color: var(--paper);
   background: var(--paper);
 }
 
