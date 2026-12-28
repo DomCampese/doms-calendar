@@ -33,6 +33,7 @@ export interface CalendarEvent extends Omit<EventInput, 'kind'> {
   kind: Kind | 'busy'
   /** The friend who suggested it. Empty for Dom's own plans, and for older ones, whose friends were not told it would show. */
   proposer: string
+  likes: number
 }
 
 export interface Proposal extends EventInput {
@@ -83,11 +84,11 @@ export const clashesWith = (event: CalendarEvent, events: CalendarEvent[]) =>
   events.filter((other) => other.id !== event.id && overlaps(other, event))
 
 /** True only for Dom. Friends get a private plan with kind 'busy'. */
-export const isPrivate = (event: CalendarEvent) => event.busy && event.kind !== 'busy'
+export const isPrivate = (event: Pick<CalendarEvent, 'busy' | 'kind'>) => event.busy && event.kind !== 'busy'
 
 export const hideDetails = (event: CalendarEvent): CalendarEvent =>
   event.busy
-    ? { ...event, title: 'Busy', kind: 'busy', people: '', place: '', notes: '', proposer: '' }
+    ? { ...event, title: 'Busy', kind: 'busy', people: '', place: '', notes: '', proposer: '', likes: 0 }
     : event
 
 export function describeWhen(e: When) {

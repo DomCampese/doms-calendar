@@ -56,9 +56,12 @@ const planValues = (e: EventInput) => [
 
 export async function listEvents(db: D1Database): Promise<CalendarEvent[]> {
   const { results } = await db
-    .prepare('SELECT * FROM events ORDER BY start_date, start_time')
-    .all<PlanRow>()
-  return results.map(planFrom)
+    .prepare(
+      `SELECT *, (SELECT COUNT(*) FROM likes WHERE event_id = events.id) AS likes
+       FROM events ORDER BY start_date, start_time`,
+    )
+    .all<PlanRow & { likes: number }>()
+  return results.map((row) => ({ ...planFrom(row), likes: row.likes }))
 }
 
 export async function addEvent(db: D1Database, event: EventInput): Promise<CalendarEvent> {
@@ -67,7 +70,7 @@ export async function addEvent(db: D1Database, event: EventInput): Promise<Calen
     .prepare(`INSERT INTO events (id, ${PLAN_COLUMNS}) VALUES (?${', ?'.repeat(11)})`)
     .bind(id, ...planValues(event))
     .run()
-  return { id, ...event, proposer: '' }
+  return { id, ...event, proposer: '', likes: 0 }
 }
 
 export async function updateEvent(db: D1Database, id: string, event: EventInput) {
@@ -80,6 +83,24 @@ export async function updateEvent(db: D1Database, id: string, event: EventInput)
 
 export const deleteEvent = (db: D1Database, id: string) =>
   db.prepare('DELETE FROM events WHERE id = ?').bind(id).run()
+
+/** Returns the new count, or null if friends cannot see the plan. */
+export async function likeEvent(db: D1Database, id: string, phone: string, liked: boolean) {
+  const [, counted] = await db.batch<{ likes: number }>([
+    liked
+      ? db
+          .prepare('INSERT OR IGNORE INTO likes SELECT id, ? FROM events WHERE id = ? AND busy = 0')
+          .bind(phone, id)
+      : db.prepare('DELETE FROM likes WHERE phone = ? AND event_id = ?').bind(phone, id),
+    db
+      .prepare(
+        `SELECT (SELECT COUNT(*) FROM likes WHERE event_id = events.id) AS likes
+         FROM events WHERE id = ? AND busy = 0`,
+      )
+      .bind(id),
+  ])
+  return counted.results[0]?.likes ?? null
+}
 
 const proposalFrom = (row: ProposalRow): Proposal => ({
   ...planFrom(row),

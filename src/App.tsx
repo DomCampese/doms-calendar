@@ -19,6 +19,7 @@ import { Dialog } from './Dialog'
 import { blankEvent, EventForm } from './EventForm'
 import { IdeaForm, IdeaList } from './Ideas'
 import { KIND_LABELS, LEGEND } from './kinds'
+import { LikeButton } from './LikeButton'
 import { Login } from './Login'
 import { MonthGrid } from './MonthGrid'
 import { PosterArt, POSTERS, usePageGround } from './posters'
@@ -212,6 +213,7 @@ export function App() {
           {isAdmin ? (
             <AdminActions
               event={panel.event}
+              onLiked={refresh}
               onEdit={() => setPanel({ name: 'form', start: asInput(panel.event), editingId: panel.event.id })}
               onDeleted={async () => {
                 await refresh()
@@ -219,7 +221,10 @@ export function App() {
               }}
             />
           ) : (
-            <SharePlan event={panel.event} />
+            <div class="actions">
+              <LikePlan event={panel.event} onLiked={refresh} />
+              <SharePlan event={panel.event} />
+            </div>
           )}
         </Dialog>
       )}
@@ -305,7 +310,7 @@ function Clashes({ events, onEvent }: { events: CalendarEvent[]; onEvent?(event:
   )
 }
 
-function EventCard({ event }: { event: CalendarEvent }) {
+function EventCard({ event }: { event: Omit<CalendarEvent, 'likes'> }) {
   return (
     <dl class="details">
       <dt>When</dt>
@@ -324,7 +329,17 @@ function EventCard({ event }: { event: CalendarEvent }) {
 const SharePlan = ({ event }: { event: CalendarEvent }) =>
   event.busy ? null : <ShareButton title={event.title} path={PLAN_HASH + event.id} />
 
-function AdminActions({ event, onEdit, onDeleted }: { event: CalendarEvent; onEdit(): void; onDeleted(): Promise<void> }) {
+const LikePlan = (props: { event: CalendarEvent; onLiked(): void }) =>
+  props.event.busy ? null : <LikeButton {...props} />
+
+interface AdminActionsProps {
+  event: CalendarEvent
+  onLiked(): void
+  onEdit(): void
+  onDeleted(): Promise<void>
+}
+
+function AdminActions({ event, onLiked, onEdit, onDeleted }: AdminActionsProps) {
   const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState('')
   async function remove() {
@@ -339,6 +354,7 @@ function AdminActions({ event, onEdit, onDeleted }: { event: CalendarEvent; onEd
     <>
       {error && <p class="error" role="alert">{error}</p>}
       <div class="actions">
+        <LikePlan event={event} onLiked={onLiked} />
         <button type="button" class="primary" onClick={onEdit}>Edit</button>
         <SharePlan event={event} />
         {confirming

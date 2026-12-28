@@ -1,5 +1,6 @@
 import { formatDate, formatTime, isoDate } from '../shared/dates'
 import { clashesWith, describeWhen, isPrivate, lastShownDate, type CalendarEvent } from '../shared/events'
+import { Thumb } from './LikeButton'
 import { Lock } from './Lock'
 import { barClass } from './MonthGrid'
 import { PosterArt, POSTERS } from './posters'
@@ -38,6 +39,7 @@ export function AgendaRow({ event, events, onEvent }: RowProps) {
           <strong>{event.title}</strong>
           {detail.length > 0 && <span>{detail.join(' · ')}</span>}
           {event.proposer && <span>Suggested by {event.proposer}</span>}
+          {event.likes > 0 && <span><Thumb /> {event.likes === 1 ? '1 like' : `${event.likes} likes`}</span>}
           {event.tentative && <span>Tentative</span>}
           {isPrivate(event) && <span><Lock /> Private</span>}
           {clashes.length > 0 && (

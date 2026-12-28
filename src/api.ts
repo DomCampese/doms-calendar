@@ -2,6 +2,7 @@ import type { CalendarEvent, EventInput, Idea, Proposal, Role } from '../shared/
 
 const API_URL: string = import.meta.env.VITE_API_URL ?? ''
 const SESSION_KEY = 'doms-calendar-session'
+const PHONE_KEY = 'doms-calendar-phone'
 
 export interface Calendar {
   role: Role
@@ -53,6 +54,11 @@ export const loadCalendar = () => call<Calendar>('GET', 'calendar')
 export const addEvent = (event: EventInput) => call('POST', 'events', event)
 export const saveEvent = (id: string, event: EventInput) => call('PUT', `events/${id}`, event)
 export const deleteEvent = (id: string) => call('DELETE', `events/${id}`)
+export function likeEvent(id: string, liked: boolean) {
+  const phone = localStorage.getItem(PHONE_KEY) ?? crypto.randomUUID()
+  localStorage.setItem(PHONE_KEY, phone)
+  return call<{ likes: number }>('PUT', `events/${id}/like`, { phone, liked })
+}
 export const propose = (proposer: string, email: string, event: EventInput) =>
   call('POST', 'proposals', { ...event, proposer, email })
 export const approve = (id: string, event: EventInput) =>
