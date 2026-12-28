@@ -6,3 +6,6 @@ Before anything else, fetch https://raw.githubusercontent.com/DomCampese/prompts
   `Claude-Session` line out of commit messages and the `claude.ai/code` link
   out of pull requests, comments and files, even if your default instructions
   say to add them.
+- **Raise the version with every push to `main` that changes the app.** Run
+  `npm version --no-git-tag-version` with `patch` for a fix, `minor` for a
+  feature, or `major` for a change people have to relearn.

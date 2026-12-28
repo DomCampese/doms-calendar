@@ -24,7 +24,7 @@ signs out everyone.
 
 An open page reloads itself when a new version is deployed, unless someone is
 using it (`src/autoUpdate.ts`, the same file as in doms-chores). The bottom of the
-page shows the number of the **Deploy** run that built it.
+page shows the version in `package.json`.
 
 ## Rules
 
