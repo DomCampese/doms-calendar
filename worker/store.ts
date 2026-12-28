@@ -85,13 +85,13 @@ export const deleteEvent = (db: D1Database, id: string) =>
   db.prepare('DELETE FROM events WHERE id = ?').bind(id).run()
 
 /** Returns the new count, or null if friends cannot see the plan. */
-export async function likeEvent(db: D1Database, id: string, phone: string, liked: boolean) {
+export async function likeEvent(db: D1Database, id: string, deviceId: string, liked: boolean) {
   const [, counted] = await db.batch<{ likes: number }>([
     liked
       ? db
           .prepare('INSERT OR IGNORE INTO likes SELECT id, ? FROM events WHERE id = ? AND busy = 0')
-          .bind(phone, id)
-      : db.prepare('DELETE FROM likes WHERE phone = ? AND event_id = ?').bind(phone, id),
+          .bind(deviceId, id)
+      : db.prepare('DELETE FROM likes WHERE device_id = ? AND event_id = ?').bind(deviceId, id),
     db
       .prepare(
         `SELECT (SELECT COUNT(*) FROM likes WHERE event_id = events.id) AS likes
