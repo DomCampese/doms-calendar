@@ -1,5 +1,6 @@
 ADMIN_PASSWORD="local-admin"
 VIEW_PASSWORD="local-view"
+JWT_SECRET="local-secret"
 RESEND_API_KEY=""
 NOTIFY_EMAIL=""
 EMAIL_FROM=""

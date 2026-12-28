@@ -9,6 +9,7 @@ export default defineConfig({
         bindings: {
           ADMIN_PASSWORD: 'test-admin',
           VIEW_PASSWORD: 'test-view',
+          JWT_SECRET: 'test-secret',
           RESEND_API_KEY: 'test-key',
           NOTIFY_EMAIL: 'dom@example.com',
           EMAIL_FROM: 'calendar@example.com',

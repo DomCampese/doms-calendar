@@ -81,10 +81,11 @@ it('refuses requests without a valid token', async () => {
   }
 })
 
-it('ends sessions when their password changes', async () => {
+it('ends sessions when their password or the secret changes', async () => {
   const token = await logIn('test-view')
-  const changed = { ...env, VIEW_PASSWORD: 'new' }
-  expect((await makeRequest('GET', 'calendar', { token, env: changed })).status).toBe(401)
+  for (const changed of [{ VIEW_PASSWORD: 'new' }, { JWT_SECRET: 'new' }]) {
+    expect((await makeRequest('GET', 'calendar', { token, env: { ...env, ...changed } })).status).toBe(401)
+  }
 })
 
 it('ends a session after 180 days', async () => {
