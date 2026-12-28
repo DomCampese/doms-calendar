@@ -1,4 +1,4 @@
-import { HttpError } from './http'
+import { HTTPException } from 'hono/http-exception'
 
 // One home connection usually owns a whole IPv6 /64, so count it as one address.
 function clientAddress(request: Request) {
@@ -32,7 +32,7 @@ export async function takeHit(
       .bind(bucket, now + windowMinutes * 60_000),
   ])
   if (counted.results[0].hits > limit) {
-    throw new HttpError(429, 'Too many tries. Wait a while and try again.')
+    throw new HTTPException(429, { message: 'Too many tries. Wait a while and try again.' })
   }
   return () =>
     db.prepare('UPDATE rate_limits SET hits = hits - 1 WHERE bucket = ?').bind(bucket).run()

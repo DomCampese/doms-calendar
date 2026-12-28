@@ -7,7 +7,7 @@ admin password opens the same page with editing and a list of proposals.
 | Part | Where it runs | Code |
 |---|---|---|
 | Site (Vite, Preact) | GitHub Pages | `src/` |
-| API | Cloudflare Worker | `worker/` |
+| API (Hono) | Cloudflare Worker | `worker/` |
 | Data | Cloudflare D1 | `migrations/` |
 | Emails | Resend | `worker/email.ts` |
 
