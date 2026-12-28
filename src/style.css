@@ -465,31 +465,30 @@ button:disabled {
   text-align: left;
 }
 
+/* Not a grid: Safari kept the plans' old height when the phone was turned. */
 .agenda-item {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
-.agenda-item > .agenda-row {
-  grid-area: 1 / 1 / 2 / -1;
+  position: relative;
 }
 
 /* On top of the plan, not inside its button. */
 .agenda-item > .like {
-  grid-area: 1 / 2;
-  align-self: center;
-  margin-right: 10px;
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
   border-color: var(--ink);
   background: var(--paper);
   color: var(--ink);
 }
 
-.agenda-item > .like[aria-pressed='true'] {
-  background: var(--banana);
+/* The message goes under the plan, so the middle is no longer the plan's. */
+.agenda-item:has(> .error) > .like {
+  top: 15px;
+  transform: none;
 }
 
-.agenda-item > .error {
-  grid-column: 1 / -1;
+.agenda-item > .like[aria-pressed='true'] {
+  background: var(--banana);
 }
 
 .agenda-item:has(> .like) .bar {
