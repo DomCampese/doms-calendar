@@ -1229,17 +1229,7 @@ form .switch {
   }
 
   .agenda ul {
-    padding-inline: calc(16px + var(--safe-left)) 16px;
-  }
-
-  /* The bar runs under the clock; its words stop short of it. */
-  .agenda .bar {
-    padding-right: max(12px, var(--safe-right));
-  }
-
-  /* The like button may pass under the clock. It scrolls clear, and it is within a thumb's reach. */
-  .agenda .agenda-item:has(> .like) .bar {
-    padding-right: max(86px, var(--safe-right));
+    padding-inline: calc(16px + var(--safe-left)) calc(16px + var(--safe-right));
   }
 
   .empty,
