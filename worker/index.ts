@@ -31,6 +31,10 @@ interface Route {
 const WRONG_PASSWORDS = { limit: 10, windowMinutes: 15 }
 const PROPOSALS = { limit: 10, windowMinutes: 60 }
 const IDEAS = { limit: 10, windowMinutes: 60 }
+const LIKES = { limit: 100, windowMinutes: 60 }
+
+/** The random id a browser likes plans with. */
+const PHONE = /^[\da-f-]{36}$/
 
 const alreadyAnswered = () => new HttpError(409, 'That proposal was already answered.')
 
@@ -85,6 +89,21 @@ const ROUTES: Route[] = [
     async handle({ env, id }) {
       await store.deleteEvent(env.DB, id)
       return {}
+    },
+  },
+  {
+    method: 'PUT',
+    path: /^\/api\/events\/([\w-]+)\/like$/,
+    adminOnly: false,
+    async handle({ request, env, id }) {
+      const { phone, liked } = await readBody(request)
+      if (typeof phone !== 'string' || !PHONE.test(phone) || typeof liked !== 'boolean') {
+        throw new InvalidInput('That like is not valid.')
+      }
+      await takeHit(request, env.DB, 'like', LIKES.limit, LIKES.windowMinutes)
+      const likes = await store.likeEvent(env.DB, id, phone, liked)
+      if (likes === null) throw new HttpError(404, 'That plan is no longer here.')
+      return { likes }
     },
   },
   {

@@ -40,6 +40,8 @@ signed out.
   is deleted when the proposal is answered.
 - **Resolving an idea for the calendar deletes it.** Friends can send one, with
   their name, after a proposal. Only the admin can read them.
+- **A like is one per browser, with no name.** Each browser makes up a random id
+  for it. Private plans take no likes.
 - **A failed email does not lose the proposal.** It stays in the admin list,
   and the Worker's logs record the failure.
 
