@@ -22,6 +22,9 @@ secret and run the **Deploy** workflow again. Everyone who used the old one is
 signed out. `JWT_SECRET` signs the sessions. Replacing it with other random text
 signs out everyone.
 
+An open page reloads itself when a new version is deployed, unless someone is
+using it (`src/autoUpdate.ts`, the same file as in doms-chores).
+
 ## Rules
 
 - **A private event's details stay on the server.** Friends see it as "Busy",
