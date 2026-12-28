@@ -5,7 +5,7 @@ const PIECES = 60
 const PIECES_FROM_BUTTON = 24
 /** How far a button's burst reaches, in pixels. Otherwise it fills the screen. */
 const BUTTON_REACH = 300
-const COLORS = ['#c93620', '#f6b72b', '#8cc4ee', '#f3a3b8', '#1c7348', '#7a3cae']
+const COLORS = ['#c93620', '#ffe135', '#8cc4ee', '#f3a3b8', '#1c7348', '#7a3cae']
 const SECONDS = 2.8
 
 const between = (low: number, high: number) => low + Math.random() * (high - low)

@@ -118,6 +118,10 @@ export function App() {
   const addLabel = isAdmin ? 'Add a plan' : 'Suggest a plan'
   const openForm = (date: string) => setPanel({ name: 'form', start: blankEvent(date) })
   const openEvent = (event: CalendarEvent) => setPanel({ name: 'event', event })
+  /** An open plan is a copy from when it was opened, so its likes can be out of date. */
+  const latest = (event: CalendarEvent) => events.find((e) => e.id === event.id) ?? event
+  const showLikes = (id: string, likes: number) =>
+    setCalendar((shown) => shown && { ...shown, events: shown.events.map((e) => (e.id === id ? { ...e, likes } : e)) })
   const firstDay = isoDate(month.year, month.month, 1)
   const inThisMonth = monthOf(today).month === month.month && monthOf(today).year === month.year
 
@@ -174,7 +178,7 @@ export function App() {
         </div>
         <div class="list-view">
           {calendar
-            ? <Agenda events={events} today={today} onEvent={openEvent} />
+            ? <Agenda events={events} today={today} onEvent={openEvent} onLiked={showLikes} />
             : !error && <AgendaSkeleton month={monthOf(today).month} />}
         </div>
         <footer>
@@ -194,7 +198,7 @@ export function App() {
           {events.some((e) => shownOn(e, panel.date)) ? (
             <ul class="day-list">
               {events.filter((e) => shownOn(e, panel.date)).sort(byStart).map((event) => (
-                <AgendaRow key={event.id} event={event} events={events} onEvent={openEvent} />
+                <AgendaRow key={event.id} event={event} events={events} onEvent={openEvent} onLiked={showLikes} />
               ))}
             </ul>
           ) : (
@@ -212,8 +216,8 @@ export function App() {
           <Clashes events={clashesWith(panel.event, events)} onEvent={openEvent} />
           {isAdmin ? (
             <AdminActions
-              event={panel.event}
-              onLiked={refresh}
+              event={latest(panel.event)}
+              onLiked={showLikes}
               onEdit={() => setPanel({ name: 'form', start: asInput(panel.event), editingId: panel.event.id })}
               onDeleted={async () => {
                 await refresh()
@@ -222,7 +226,7 @@ export function App() {
             />
           ) : (
             <div class="actions">
-              <LikePlan event={panel.event} onLiked={refresh} />
+              <LikePlan event={latest(panel.event)} onLiked={showLikes} />
               <SharePlan event={panel.event} />
             </div>
           )}
@@ -329,12 +333,12 @@ function EventCard({ event }: { event: Omit<CalendarEvent, 'likes'> }) {
 const SharePlan = ({ event }: { event: CalendarEvent }) =>
   event.busy ? null : <ShareButton title={event.title} path={PLAN_HASH + event.id} />
 
-const LikePlan = (props: { event: CalendarEvent; onLiked(): void }) =>
+const LikePlan = (props: { event: CalendarEvent; onLiked(id: string, likes: number): void }) =>
   props.event.busy ? null : <LikeButton {...props} />
 
 interface AdminActionsProps {
   event: CalendarEvent
-  onLiked(): void
+  onLiked(id: string, likes: number): void
   onEdit(): void
   onDeleted(): Promise<void>
 }
