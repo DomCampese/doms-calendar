@@ -3,9 +3,9 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const DATABASE = 'doms-calendar'
-const REQUIRED = ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', 'ADMIN_PASSWORD', 'VIEW_PASSWORD', 'RESEND_API_KEY', 'NOTIFY_EMAIL']
+const REQUIRED = ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', 'ADMIN_PASSWORD', 'VIEW_PASSWORD', 'JWT_SECRET', 'RESEND_API_KEY', 'NOTIFY_EMAIL']
 // EMAIL_FROM is optional. Friends are not offered an email while it is empty.
-const WORKER_SECRETS = ['ADMIN_PASSWORD', 'VIEW_PASSWORD', 'RESEND_API_KEY', 'NOTIFY_EMAIL', 'EMAIL_FROM']
+const WORKER_SECRETS = ['ADMIN_PASSWORD', 'VIEW_PASSWORD', 'JWT_SECRET', 'RESEND_API_KEY', 'NOTIFY_EMAIL', 'EMAIL_FROM']
 
 function fail(message) {
   console.error(`::error::${message}`)
@@ -23,6 +23,7 @@ if (missing.length) fail(`Add these repository secrets, then run this again: ${m
 if (process.env.ADMIN_PASSWORD === process.env.VIEW_PASSWORD) {
   fail('ADMIN_PASSWORD and VIEW_PASSWORD must be different.')
 }
+if (process.env.JWT_SECRET.length < 32) fail('JWT_SECRET must be at least 32 random characters.')
 
 let database = findDatabase()
 if (!database) {

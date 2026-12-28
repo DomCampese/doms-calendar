@@ -1,11 +1,17 @@
+import { createMiddleware } from 'hono/factory'
+import { HTTPException } from 'hono/http-exception'
+import { sign, verify } from 'hono/jwt'
 import type { Role } from '../shared/events'
-import { HttpError } from './http'
 
+export interface AppEnv {
+  Bindings: Env
+  Variables: { role: Role }
+}
+
+const ROLES = ['admin', 'viewer'] as const
 const SESSION_DAYS: Record<Role, number> = { admin: 30, viewer: 180 }
+const ALGORITHM = 'HS256'
 const encoder = new TextEncoder()
-
-const toHex = (bytes: ArrayBuffer | Uint8Array) =>
-  Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('')
 
 async function sameText(a: string, b: string) {
   const [hashA, hashB] = await Promise.all(
@@ -14,33 +20,14 @@ async function sameText(a: string, b: string) {
   return crypto.subtle.timingSafeEqual(hashA, hashB)
 }
 
-// Random, so a friend's token cannot be used to guess the admin password offline.
-async function signingKey(db: D1Database) {
-  const fresh = toHex(crypto.getRandomValues(new Uint8Array(32)))
-  const [, stored] = await db.batch<{ value: string }>([
-    db.prepare(`INSERT OR IGNORE INTO settings VALUES ('signing_key', ?)`).bind(fresh),
-    db.prepare(`SELECT value FROM settings WHERE name = 'signing_key'`),
-  ])
-  return crypto.subtle.importKey(
-    'raw',
-    encoder.encode(stored.results[0].value),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign'],
-  )
-}
-
 const passwordFor = (env: Env, role: Role) =>
   role === 'admin' ? env.ADMIN_PASSWORD : env.VIEW_PASSWORD
 
-// The password is signed too, so changing it ends every session that used it.
-async function sign(env: Env, role: Role, expires: string) {
-  const message = encoder.encode(`${role}.${expires}.${passwordFor(env, role)}`)
-  return toHex(await crypto.subtle.sign('HMAC', await signingKey(env.DB), message))
-}
+// The password is part of the secret, so changing it ends every session that used it.
+const secretFor = (env: Env, role: Role) => `${env.JWT_SECRET}.${passwordFor(env, role)}`
 
 export async function roleForPassword(env: Env, password: string): Promise<Role | null> {
-  for (const role of ['admin', 'viewer'] as const) {
+  for (const role of ROLES) {
     const expected = passwordFor(env, role)
     if (expected && (await sameText(password, expected))) return role
   }
@@ -48,21 +35,29 @@ export async function roleForPassword(env: Env, password: string): Promise<Role 
 }
 
 export async function createToken(env: Env, role: Role) {
-  const expires = String(Date.now() + SESSION_DAYS[role] * 86_400_000)
-  return `${role}.${expires}.${await sign(env, role, expires)}`
+  const exp = Math.floor(Date.now() / 1000) + SESSION_DAYS[role] * 86_400
+  return sign({ role, exp }, secretFor(env, role), ALGORITHM)
 }
 
-export async function requireRole(request: Request, env: Env): Promise<Role> {
-  const token = request.headers.get('Authorization')?.replace(/^Bearer /, '') ?? ''
-  const [role, expires, signature] = token.split('.')
-  if (
-    (role === 'admin' || role === 'viewer') &&
-    signature &&
-    passwordFor(env, role) &&
-    Number(expires) > Date.now() &&
-    (await sameText(signature, await sign(env, role, expires)))
-  ) {
-    return role
+/** Each role has its own secret, so the one that verifies the token says whose it is. */
+async function roleFromToken(env: Env, token: string): Promise<Role | null> {
+  for (const role of ROLES) {
+    if (!passwordFor(env, role)) continue
+    const valid = await verify(token, secretFor(env, role), ALGORITHM).catch(() => null)
+    if (valid) return role
   }
-  throw new HttpError(401, 'Enter the password again.')
+  return null
 }
+
+export const signedIn = createMiddleware<AppEnv>(async (c, next) => {
+  const token = c.req.header('Authorization')?.replace(/^Bearer /, '') ?? ''
+  const role = await roleFromToken(c.env, token)
+  if (!role) throw new HTTPException(401, { message: 'Enter the password again.' })
+  c.set('role', role)
+  await next()
+})
+
+export const adminOnly = createMiddleware<AppEnv>(async (c, next) => {
+  if (c.get('role') !== 'admin') throw new HTTPException(403, { message: 'Only Dom can do that.' })
+  await next()
+})

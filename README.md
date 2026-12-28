@@ -7,7 +7,7 @@ admin password opens the same page with editing and a list of proposals.
 | Part | Where it runs | Code |
 |---|---|---|
 | Site (Vite, Preact) | GitHub Pages | `src/` |
-| API | Cloudflare Worker | `worker/` |
+| API (Hono) | Cloudflare Worker | `worker/` |
 | Data | Cloudflare D1 | `migrations/` |
 | Emails | Resend | `worker/email.ts` |
 
@@ -19,7 +19,8 @@ opens that plan after the password. Private plans don't have it.
 
 Every push to `main` tests and deploys. To change a password, change its
 secret and run the **Deploy** workflow again. Everyone who used the old one is
-signed out.
+signed out. `JWT_SECRET` signs the sessions. Replacing it with other random text
+signs out everyone.
 
 ## Rules
 

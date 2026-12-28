@@ -66,14 +66,56 @@ const calendar = async (token: string) => (await makeRequest('GET', 'calendar', 
 
 it('refuses requests without a valid token', async () => {
   expect((await makeRequest('GET', 'calendar')).status).toBe(401)
-  const token = await logIn('test-view')
-  expect((await makeRequest('GET', 'calendar', { token: token.replace('viewer', 'admin') })).status).toBe(401)
+  const [header, payload, signature] = (await logIn('test-view')).split('.')
+  const encode = (part: unknown) => btoa(JSON.stringify(part)).replace(/=+$/, '')
+  const claims = JSON.parse(atob(payload))
+  expect(claims.role).toBe('viewer')
+  const forged = [
+    [header, encode({ ...claims, role: 'admin' }), signature],
+    [header, encode({ ...claims, exp: claims.exp + 1 }), signature],
+    [encode({ alg: 'none', typ: 'JWT' }), encode({ ...claims, role: 'admin' }), ''],
+    ['viewer', '1', 'x'],
+  ]
+  for (const parts of forged) {
+    expect((await makeRequest('GET', 'calendar', { token: parts.join('.') })).status).toBe(401)
+  }
 })
 
-it('ends sessions when their password changes', async () => {
+it('ends sessions when their password or the secret changes', async () => {
   const token = await logIn('test-view')
-  const changed = { ...env, VIEW_PASSWORD: 'new' }
-  expect((await makeRequest('GET', 'calendar', { token, env: changed })).status).toBe(401)
+  for (const changed of [{ VIEW_PASSWORD: 'new' }, { JWT_SECRET: 'new' }]) {
+    expect((await makeRequest('GET', 'calendar', { token, env: { ...env, ...changed } })).status).toBe(401)
+  }
+})
+
+it('ends a session after 180 days', async () => {
+  const token = await logIn('test-view')
+  const now = Date.now()
+  const clock = vi.spyOn(Date, 'now')
+  clock.mockReturnValue(now + 179 * 86_400_000)
+  expect((await makeRequest('GET', 'calendar', { token })).status).toBe(200)
+  clock.mockReturnValue(now + 181 * 86_400_000)
+  expect((await makeRequest('GET', 'calendar', { token })).status).toBe(401)
+  clock.mockRestore()
+})
+
+it('lets the site read every answer, also errors, and caches none', async () => {
+  const token = await logIn('test-view')
+  const answers = [
+    [200, await makeRequest('GET', 'calendar', { token })],
+    [401, await makeRequest('GET', 'calendar')],
+    [404, await makeRequest('GET', 'nothing', { token })],
+    [413, await makeRequest('POST', 'login', { body: 'x'.repeat(20_000) })],
+    [500, await makeRequest('GET', 'calendar', { token, env: { ...env, DB: undefined as unknown as D1Database } })],
+  ] as const
+  for (const [status, { status: actual, headers }] of answers) {
+    expect(headers.get('Access-Control-Allow-Origin'), String(status)).toBe(env.SITE_ORIGIN)
+    expect([actual, headers.get('Cache-Control')]).toEqual([status, 'no-store'])
+  }
+  const preflight = await makeRequest('OPTIONS', 'events/1')
+  expect(preflight.status).toBe(204)
+  expect(preflight.headers.get('Access-Control-Allow-Methods')).toBe('GET,POST,PUT,DELETE')
+  expect(preflight.headers.get('Access-Control-Allow-Headers')).toBe('Authorization,Content-Type')
 })
 
 it('never accepts an empty password', async () => {

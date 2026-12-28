@@ -1,7 +1,7 @@
 import type { CalendarEvent, EventInput, Idea, Proposal, Role } from '../shared/events'
 
 const API_URL: string = import.meta.env.VITE_API_URL ?? ''
-const SESSION_KEY = 'doms-calendar-session'
+const SESSION_KEY = 'doms-calendar-token'
 const DEVICE_ID_KEY = 'doms-calendar-device-id'
 
 export interface Calendar {
@@ -23,7 +23,10 @@ export class ApiError extends Error {
 
 export const hasSession = () => localStorage.getItem(SESSION_KEY) !== null
 /** Read from the token, so the header is right before the calendar loads. The server checks it. */
-export const sessionRole = () => localStorage.getItem(SESSION_KEY)?.split('.')[0] as Role | undefined
+export function sessionRole() {
+  const token = localStorage.getItem(SESSION_KEY)
+  return token ? (JSON.parse(atob(token.split('.')[1])).role as Role) : undefined
+}
 export const endSession = () => localStorage.removeItem(SESSION_KEY)
 
 async function makeRequest<T>(method: string, path: string, body?: unknown): Promise<T> {
