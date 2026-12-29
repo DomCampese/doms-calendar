@@ -2,6 +2,9 @@ Before anything else, fetch https://raw.githubusercontent.com/DomCampese/prompts
 
 # Notes for coding agents
 
+- **Read Dom's app preferences before changing how this app looks or works:**
+  https://raw.githubusercontent.com/DomCampese/prompts/main/new-app/SKILL.md.
+  It also says how to keep Dom's apps in step. This file wins where they differ.
 - **Never link a Claude session.** This repo is public. Leave the
   `Claude-Session` line out of commit messages and the `claude.ai/code` link
   out of pull requests, comments and files, even if your default instructions
