@@ -1,0 +1,122 @@
+.analytics {
+  min-height: 100vh;
+  padding: 0 calc(max(3vw, 16px) + var(--safe-right)) 48px calc(max(3vw, 16px) + var(--safe-left));
+  background: var(--ground);
+}
+
+.analytics > * {
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.analytics > header {
+  display: flex;
+  padding-block: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--ground-text);
+}
+
+.analytics .button {
+  border-color: transparent;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.analytics main {
+  padding: 22px;
+  background: var(--paper);
+}
+
+.analytics main > p {
+  margin: 0;
+}
+
+.analytics section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 2px solid var(--rule);
+}
+
+.analytics .loading {
+  height: 480px;
+  margin-top: 16px;
+  border-radius: 4px;
+  background: var(--rule);
+  opacity: 0.4;
+}
+
+.totals {
+  display: flex;
+  margin: 14px 0 18px;
+  gap: 32px;
+}
+
+.totals dt {
+  color: var(--faded);
+}
+
+.totals dd {
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.details-chart {
+  display: grid;
+  margin-top: 26px;
+  gap: 10px;
+}
+
+.details-chart li {
+  display: grid;
+  grid-template-columns: 5.5em 1fr 3em;
+  align-items: center;
+  gap: 10px;
+}
+
+.details-chart i {
+  display: block;
+  height: 16px;
+  border-radius: 0 4px 4px 0;
+  background: var(--cobalt);
+}
+
+.details-chart b {
+  text-align: right;
+}
+
+.analytics details {
+  margin-top: 20px;
+}
+
+.analytics summary {
+  padding-block: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.analytics table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.analytics :is(th, td) {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+}
+
+.analytics tr > :first-child {
+  text-align: left;
+}
+
+.analytics tbody th {
+  font-weight: 500;
+}

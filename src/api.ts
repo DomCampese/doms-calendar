@@ -1,4 +1,5 @@
-import type { CalendarEvent, EventInput, Idea, Proposal, Role } from '../shared/events'
+import type { Report } from '../shared/analytics'
+import type { CalendarEvent, EventInput, Idea, Proposal, Role, Vote } from '../shared/events'
 
 const API_URL: string = import.meta.env.VITE_API_URL ?? ''
 const SESSION_KEY = 'doms-calendar-token'
@@ -57,11 +58,13 @@ export const loadCalendar = () => makeRequest<Calendar>('GET', 'calendar')
 export const addEvent = (event: EventInput) => makeRequest('POST', 'events', event)
 export const saveEvent = (id: string, event: EventInput) => makeRequest('PUT', `events/${id}`, event)
 export const deleteEvent = (id: string) => makeRequest('DELETE', `events/${id}`)
-export function likeEvent(id: string, liked: boolean) {
-  const deviceId = localStorage.getItem(DEVICE_ID_KEY) ?? crypto.randomUUID()
-  localStorage.setItem(DEVICE_ID_KEY, deviceId)
-  return makeRequest<{ likes: number }>('PUT', `events/${id}/like`, { deviceId, liked })
+function deviceId() {
+  const id = localStorage.getItem(DEVICE_ID_KEY) ?? crypto.randomUUID()
+  localStorage.setItem(DEVICE_ID_KEY, id)
+  return id
 }
+export const vote = (id: string, vote: Vote) =>
+  makeRequest<{ likes: number }>('PUT', `events/${id}/vote`, { deviceId: deviceId(), vote })
 export const propose = (proposer: string, email: string, event: EventInput) =>
   makeRequest('POST', 'proposals', { ...event, proposer, email })
 export const approve = (id: string, event: EventInput) =>
@@ -71,3 +74,7 @@ export const decline = (id: string, reason: string) =>
 export const loadIdeas = () => makeRequest<Idea[]>('GET', 'ideas')
 export const sendIdea = (proposer: string, idea: string) => makeRequest('POST', 'ideas', { proposer, idea })
 export const deleteIdea = (id: string) => makeRequest('DELETE', `ideas/${id}`)
+export const track = (name: string, detail: string) =>
+  makeRequest('POST', 'analytics', { name, detail, deviceId: deviceId() })
+export const loadReport = (from: string) =>
+  makeRequest<Report>('GET', `analytics?from=${from}&utcOffsetMinutes=${-new Date().getTimezoneOffset()}`)

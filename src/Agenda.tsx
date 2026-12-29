@@ -1,9 +1,9 @@
 import { formatDate, formatTime, isoDate } from '../shared/dates'
 import { clashesWith, describeWhen, isPrivate, lastShownDate, type CalendarEvent } from '../shared/events'
-import { LikeButton } from './LikeButton'
 import { Lock } from './Lock'
 import { barClass } from './MonthGrid'
 import { PosterArt, POSTERS } from './posters'
+import { VoteButtons } from './VoteButtons'
 import './Agenda.css'
 
 interface RowProps {
@@ -11,7 +11,7 @@ interface RowProps {
   /** The whole calendar, to find what this event overlaps. */
   events: CalendarEvent[]
   onEvent(event: CalendarEvent): void
-  onLiked(id: string, likes: number): void
+  onVoted(id: string, likes: number): void
 }
 
 const day = (date: string) => Number(date.slice(8))
@@ -21,7 +21,7 @@ function describeClashes([first, ...others]: CalendarEvent[]) {
   return first.kind === 'busy' ? 'a busy time' : first.title
 }
 
-export function AgendaRow({ event, events, onEvent, onLiked }: RowProps) {
+export function AgendaRow({ event, events, onEvent, onVoted }: RowProps) {
   const clashes = clashesWith(event, events)
   const lastDate = lastShownDate(event)
   const manyDays = lastDate !== event.startDate
@@ -48,7 +48,7 @@ export function AgendaRow({ event, events, onEvent, onLiked }: RowProps) {
           )}
         </span>
       </button>
-      {!event.busy && <LikeButton event={event} onLiked={onLiked} />}
+      {!event.busy && <VoteButtons event={event} onVoted={onVoted} />}
     </li>
   )
 }
@@ -82,7 +82,7 @@ interface AgendaProps extends Omit<RowProps, 'event'> {
   today: string
 }
 
-export function Agenda({ events, today, onEvent, onLiked }: AgendaProps) {
+export function Agenda({ events, today, onEvent, onVoted }: AgendaProps) {
   const byMonth = Map.groupBy(
     events.filter((event) => lastShownDate(event) >= today),
     // A trip already under way is listed in the current month.
@@ -98,7 +98,7 @@ export function Agenda({ events, today, onEvent, onLiked }: AgendaProps) {
             <MonthHeading month={month} />
             <ul>
               {monthEvents.map((event) => (
-                <AgendaRow key={event.id} event={event} events={events} onEvent={onEvent} onLiked={onLiked} />
+                <AgendaRow key={event.id} event={event} events={events} onEvent={onEvent} onVoted={onVoted} />
               ))}
             </ul>
           </section>

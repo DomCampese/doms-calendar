@@ -19,12 +19,13 @@ import { Dialog } from './Dialog'
 import { blankEvent, EventForm } from './EventForm'
 import { IdeaForm, IdeaList } from './Ideas'
 import { KIND_LABELS, LEGEND } from './kinds'
-import { LikeButton } from './LikeButton'
 import { Login } from './Login'
 import { MonthGrid } from './MonthGrid'
 import { PosterArt, POSTERS, usePageGround } from './posters'
 import { ShareButton } from './ShareButton'
+import { usePageView } from './track'
 import { Version } from './Version'
+import { VoteButtons } from './VoteButtons'
 import './clash.css'
 import './kinds.css'
 import './App.css'
@@ -112,6 +113,7 @@ export function App() {
     history.replaceState(null, '', location.pathname)
   }, [calendar])
 
+  usePageView(signedIn ? 'calendar' : 'login')
   usePageGround(POSTERS[(signedIn ? month : monthOf(today)).month - 1].ground)
   if (!signedIn) return <Login month={monthOf(today).month} onDone={() => setSignedIn(true)} />
 
@@ -154,6 +156,7 @@ export function App() {
         )}
         {isAdmin && <a class="button plain" href="https://resend.com/emails" target="_blank" rel="noreferrer">Resend</a>}
         {isAdmin && <button type="button" class="plain" onClick={() => setPanel({ name: 'ideas' })}>Ideas</button>}
+        {isAdmin && <a class="button plain" href={`${import.meta.env.BASE_URL}analytics/`}>Analytics</a>}
         <ShareButton class="plain" title="Make plans with Dom" path="about/" />
         <button type="button" class="plain" onClick={signOut}>Sign out</button>
         <button type="button" class="primary" disabled={!calendar} onClick={() => openForm(inThisMonth || view === 'list' ? today : firstDay)}>{addLabel}</button>
@@ -182,7 +185,7 @@ export function App() {
         </div>
         <div class="list-view">
           {calendar
-            ? <Agenda events={events} today={today} onEvent={openEvent} onLiked={showLikes} />
+            ? <Agenda events={events} today={today} onEvent={openEvent} onVoted={showLikes} />
             : !error && <AgendaSkeleton month={monthOf(today).month} />}
         </div>
         <footer>
@@ -203,7 +206,7 @@ export function App() {
           {events.some((e) => shownOn(e, panel.date)) ? (
             <ul class="day-list">
               {events.filter((e) => shownOn(e, panel.date)).sort(byStart).map((event) => (
-                <AgendaRow key={event.id} event={event} events={events} onEvent={openEvent} onLiked={showLikes} />
+                <AgendaRow key={event.id} event={event} events={events} onEvent={openEvent} onVoted={showLikes} />
               ))}
             </ul>
           ) : (
@@ -241,7 +244,7 @@ export function App() {
                 />
               )}
             </div>
-            {!panel.event.busy && <LikeButton event={latest(panel.event)} onLiked={showLikes} />}
+            {!panel.event.busy && <VoteButtons event={latest(panel.event)} onVoted={showLikes} />}
           </div>
         </Dialog>
       )}

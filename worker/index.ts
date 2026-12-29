@@ -9,7 +9,11 @@ import {
   readEmail,
   readEvent,
   readText,
+  type Vote,
 } from '../shared/events'
+import { isTracked } from '../shared/analytics'
+import { isDate } from '../shared/dates'
+import { report, track } from './analytics'
 import { adminOnly, createToken, roleForPassword, signedIn, type AppEnv } from './auth'
 import { acceptedEmail, canEmailFriends, declinedEmail, proposalEmail, sendEmail } from './email'
 import { takeHit } from './rateLimit'
@@ -19,10 +23,14 @@ const MAX_BODY_BYTES = 16_384
 const WRONG_PASSWORDS = { limit: 10, windowMinutes: 15 }
 const PROPOSALS = { limit: 10, windowMinutes: 60 }
 const IDEAS = { limit: 10, windowMinutes: 60 }
-const LIKES = { limit: 100, windowMinutes: 60 }
+const VOTES = { limit: 100, windowMinutes: 60 }
+const ANALYTICS = { limit: 300, windowMinutes: 60 }
 
-/** The random id a browser likes plans with. */
+const MAX_UTC_OFFSET_MINUTES = 14 * 60
+
+/** The random id a browser votes on plans with, and is counted by. */
 const DEVICE_ID = /^[\da-f-]{36}$/
+const isDeviceId = (value: unknown): value is string => typeof value === 'string' && DEVICE_ID.test(value)
 
 const alreadyAnswered = () => new HTTPException(409, { message: 'That proposal was already answered.' })
 
@@ -31,6 +39,15 @@ async function readBody(c: Context<AppEnv>) {
     throw new InvalidInput('The request is not valid JSON.')
   })
   return asFields(body)
+}
+
+const isVote = (value: unknown): value is Vote => value === 1 || value === -1 || value === 0
+
+async function castVote(c: Context<AppEnv>, deviceId: string, vote: Vote) {
+  await takeHit(c.req.raw, c.env.DB, 'vote', VOTES.limit, VOTES.windowMinutes)
+  const likes = await store.voteOnEvent(c.env.DB, c.req.param('id')!, deviceId, vote)
+  if (likes === null) throw new HTTPException(404, { message: 'That plan is no longer here.' })
+  return { likes }
 }
 
 const app = new Hono<AppEnv>().basePath('/api')
@@ -76,6 +93,14 @@ app.post('/login', async (c) => {
   return c.json({ role, token: await createToken(c.env, role) })
 })
 
+app.post('/analytics', async (c) => {
+  const { name, detail, deviceId } = await readBody(c)
+  if (!isTracked(name, detail) || !isDeviceId(deviceId)) throw new InvalidInput('That is not counted.')
+  await takeHit(c.req.raw, c.env.DB, 'analytics', ANALYTICS.limit, ANALYTICS.windowMinutes)
+  await track(c.env.DB, name, detail as string, deviceId)
+  return c.json({})
+})
+
 // Everything below needs a password.
 app.use(signedIn)
 
@@ -105,15 +130,17 @@ app.delete('/events/:id', adminOnly, async (c) => {
   return c.json({})
 })
 
+app.put('/events/:id/vote', async (c) => {
+  const { deviceId, vote } = await readBody(c)
+  if (!isDeviceId(deviceId) || !isVote(vote)) throw new InvalidInput('That vote is not valid.')
+  return c.json(await castVote(c, deviceId, vote))
+})
+
+// Pages opened before version 1.3.0 still use this.
 app.put('/events/:id/like', async (c) => {
   const { deviceId, liked } = await readBody(c)
-  if (typeof deviceId !== 'string' || !DEVICE_ID.test(deviceId) || typeof liked !== 'boolean') {
-    throw new InvalidInput('That like is not valid.')
-  }
-  await takeHit(c.req.raw, c.env.DB, 'like', LIKES.limit, LIKES.windowMinutes)
-  const likes = await store.likeEvent(c.env.DB, c.req.param('id'), deviceId, liked)
-  if (likes === null) throw new HTTPException(404, { message: 'That plan is no longer here.' })
-  return c.json({ likes })
+  if (!isDeviceId(deviceId) || typeof liked !== 'boolean') throw new InvalidInput('That like is not valid.')
+  return c.json(await castVote(c, deviceId, liked ? 1 : 0))
 })
 
 app.post('/proposals', async (c) => {
@@ -158,6 +185,15 @@ app.post('/ideas', async (c) => {
 app.delete('/ideas/:id', adminOnly, async (c) => {
   await store.deleteIdea(c.env.DB, c.req.param('id'))
   return c.json({})
+})
+
+app.get('/analytics', adminOnly, async (c) => {
+  const from = c.req.query('from')
+  const utcOffsetMinutes = Number(c.req.query('utcOffsetMinutes'))
+  if (!isDate(from) || !Number.isInteger(utcOffsetMinutes) || Math.abs(utcOffsetMinutes) > MAX_UTC_OFFSET_MINUTES) {
+    throw new InvalidInput('Those dates are not valid.')
+  }
+  return c.json(await report(c.env.DB, from, utcOffsetMinutes))
 })
 
 export default app

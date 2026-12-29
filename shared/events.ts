@@ -27,12 +27,16 @@ export interface EventInput extends EventDetails {
   busy: boolean
 }
 
+/** A like, a dislike, or neither. */
+export type Vote = 1 | -1 | 0
+
 /** Friends receive a busy event with kind 'busy' and its details blank. */
 export interface CalendarEvent extends Omit<EventInput, 'kind'> {
   id: string
   kind: Kind | 'busy'
   /** The friend who suggested it. Empty for Dom's own plans, and for older ones, whose friends were not told it would show. */
   proposer: string
+  /** Likes minus dislikes. */
   likes: number
 }
 

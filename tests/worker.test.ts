@@ -2,6 +2,7 @@ import { applyD1Migrations, createExecutionContext, reset, waitOnExecutionContex
 import { env } from 'cloudflare:workers'
 import type { D1Migration } from '@cloudflare/vitest-plugin'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type { Report } from '../shared/analytics'
 import type { CalendarEvent, Idea, Proposal, Role } from '../shared/events'
 import worker from '../worker/index'
 
@@ -184,32 +185,46 @@ it('shows friends who suggested a plan, also after an edit', async () => {
   expect((await calendar(viewer)).events[0]).toMatchObject({ title: 'Dinner', proposer: 'Ruth' })
 })
 
-it('counts one like per device, and forgets them with the plan', async () => {
+it('counts one vote per device, and forgets them with the plan', async () => {
   const [admin, friend] = [await logIn('test-admin'), await logIn('test-view')]
   const add = async (busy: boolean) =>
     (await (await makeRequest('POST', 'events', { token: admin, body: { ...trip, busy } })).json<CalendarEvent>()).id
   const [open, hidden] = [await add(false), await add(true)]
-  const like = (id: string, deviceId: string, liked = true, token = friend) =>
-    makeRequest('PUT', `events/${id}/like`, { token, body: { deviceId, liked } })
+  const vote = (id: string, deviceId: string, value: unknown = 1, token = friend) =>
+    makeRequest('PUT', `events/${id}/vote`, { token, body: { deviceId, vote: value } })
+  const likesAfter = async (...args: Parameters<typeof vote>) => (await (await vote(...args)).json<{ likes: number }>()).likes
   const [one, two] = [crypto.randomUUID(), crypto.randomUUID()]
 
-  await like(open, one)
-  await like(open, one)
-  expect(await (await like(open, two, true, admin)).json()).toEqual({ likes: 2 })
+  expect(await likesAfter(open, one)).toBe(1)
+  expect(await likesAfter(open, one)).toBe(1)
+  expect(await likesAfter(open, two, 1, admin)).toBe(2)
   expect((await calendar(friend)).events.map((e) => e.likes).sort()).toEqual([0, 2])
-  await like(open, two, false)
-  expect(await (await like(open, two, false)).json()).toEqual({ likes: 1 })
+  expect(await likesAfter(open, two, -1)).toBe(0)
+  expect(await likesAfter(open, one, -1)).toBe(-2)
+  expect((await calendar(friend)).events.find((e) => e.id === open)?.likes).toBe(-2)
+  expect(await likesAfter(open, one, 0)).toBe(-1)
+  expect(await likesAfter(open, one, 0)).toBe(-1)
 
-  expect((await like(hidden, one)).status).toBe(404)
-  expect((await like('gone', one)).status).toBe(404)
-  expect((await like(open, 'x')).status).toBe(400)
-  expect((await like(open, one, true, '')).status).toBe(401)
+  expect((await vote(hidden, one)).status).toBe(404)
+  expect((await vote('gone', one)).status).toBe(404)
+  expect((await vote(open, 'x')).status).toBe(400)
+  for (const value of [2, '1', true, null]) expect((await vote(open, one, value)).status).toBe(400)
+  expect((await vote(open, one, 1, '')).status).toBe(401)
   await makeRequest('PUT', `events/${open}`, { token: admin, body: { ...trip, busy: false, title: 'Dinner' } })
-  expect((await calendar(friend)).events.find((e) => e.id === open)?.likes).toBe(1)
+  expect((await calendar(friend)).events.find((e) => e.id === open)?.likes).toBe(-1)
   await makeRequest('PUT', `events/${open}`, { token: admin, body: trip })
   expect((await calendar(friend)).events.map((e) => e.likes)).toEqual([0, 0])
   await makeRequest('DELETE', `events/${open}`, { token: admin })
-  expect((await env.DB.prepare('SELECT * FROM likes').all()).results).toEqual([])
+  expect((await env.DB.prepare('SELECT * FROM votes').all()).results).toEqual([])
+})
+
+it('still takes likes from pages opened before dislikes', async () => {
+  const token = await logIn('test-admin')
+  const { id } = await (await makeRequest('POST', 'events', { token, body: { ...trip, busy: false } })).json<CalendarEvent>()
+  const like = (liked: boolean) =>
+    makeRequest('PUT', `events/${id}/like`, { token, body: { deviceId: '00000000-0000-4000-8000-000000000001', liked } })
+  expect(await (await like(true)).json()).toEqual({ likes: 1 })
+  expect(await (await like(false)).json()).toEqual({ likes: 0 })
 })
 
 it('keeps a plan private and tentative when the friend asks', async () => {
@@ -355,4 +370,60 @@ it('refuses an idea that is empty, too long, without a name, or without the pass
   expect((await makeRequest('POST', 'ideas', { token, body: { proposer: 'Rita', idea: 'x'.repeat(1001) } })).status).toBe(400)
   expect((await makeRequest('POST', 'ideas', { token, body: { idea: 'Photos' } })).status).toBe(400)
   expect((await makeRequest('POST', 'ideas', { body: { proposer: 'Rita', idea: 'Photos' } })).status).toBe(401)
+})
+
+const DEVICE = '00000000-0000-4000-8000-00000000000'
+const view = (detail: string, device = 1) =>
+  makeRequest('POST', 'analytics', { body: { name: 'page-view', detail, deviceId: DEVICE + device } })
+const readReport = async (token: string, from: string, utcOffsetMinutes = 0) =>
+  (await makeRequest('GET', `analytics?from=${from}&utcOffsetMinutes=${utcOffsetMinutes}`, { token })).json<Report>()
+
+it('counts page views without a password, and a repeat within half an hour once', async () => {
+  const admin = await logIn('test-admin')
+  vi.useFakeTimers({ toFake: ['Date'], now: Date.now() })
+  const today = new Date().toISOString().slice(0, 10)
+  for (const [detail, device] of [['calendar', 1], ['calendar', 1], ['about', 1], ['calendar', 2]] as const) {
+    expect((await view(detail, device)).status).toBe(200)
+  }
+  const early = (await readReport(admin, today))['page-view']
+  expect([early.total, early.visitors]).toEqual([3, 2])
+  expect(early.details).toEqual({ calendar: { total: 2, visitors: 2 }, about: { total: 1, visitors: 1 } })
+  expect(early.days).toEqual({ [today]: { total: 3, visitors: 2 } })
+
+  vi.setSystemTime(Date.now() + 31 * 60_000)
+  await view('calendar')
+  expect((await readReport(admin, today))['page-view'].total).toBe(4)
+  vi.useRealTimers()
+})
+
+it('starts days at midnight where the admin is, and leaves out days before the first', async () => {
+  const admin = await logIn('test-admin')
+  const insert = env.DB.prepare("INSERT INTO analytics VALUES (?, 'page-view', 'calendar', ?)")
+  await env.DB.batch([insert.bind('2026-12-29T03:00:00.000Z', 'a'), insert.bind('2026-12-29T06:00:00.000Z', 'b')])
+  expect(Object.keys((await readReport(admin, '2026-12-01'))['page-view'].days)).toEqual(['2026-12-29'])
+  expect(Object.keys((await readReport(admin, '2026-12-01', -300))['page-view'].days)).toEqual(['2026-12-28', '2026-12-29'])
+  expect((await readReport(admin, '2026-12-29', -300))['page-view'].total).toBe(1)
+})
+
+it('deletes views after a year', async () => {
+  await env.DB.exec("INSERT INTO analytics VALUES ('2020-01-01T00:00:00.000Z', 'page-view', 'calendar', 'a')")
+  await view('about')
+  expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM analytics').first('n')).toBe(1)
+})
+
+it('counts only what is listed, and shows the counts only to the admin', async () => {
+  for (const body of [
+    { name: 'page-view', detail: 'nowhere', deviceId: DEVICE + 1 },
+    { name: 'constructor', detail: 'name', deviceId: DEVICE + 1 },
+    { name: 'page-view', detail: 'about', deviceId: 'me' },
+  ]) {
+    expect((await makeRequest('POST', 'analytics', { body })).status).toBe(400)
+  }
+  const path = 'analytics?from=2026-12-01&utcOffsetMinutes=0'
+  expect((await makeRequest('GET', path)).status).toBe(401)
+  expect((await makeRequest('GET', path, { token: await logIn('test-view') })).status).toBe(403)
+  const admin = await logIn('test-admin')
+  for (const query of ['', '?from=2026-12-01', '?from=soon&utcOffsetMinutes=0', '?from=2026-12-01&utcOffsetMinutes=9999']) {
+    expect((await makeRequest('GET', `analytics${query}`, { token: admin })).status, query).toBe(400)
+  }
 })
