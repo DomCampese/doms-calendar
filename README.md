@@ -55,9 +55,10 @@ can stop it. The buttons work the same without it.
 - **Each browser has one vote on a plan, with no name.** The number is likes minus
   dislikes, so it can go below zero. Each browser makes up a random id for its
   votes. Private plans take none.
-- **Page views have no names.** They are counted by the same random id as votes.
-  The same page within half an hour counts once, the admin's are not counted,
-  and they are deleted after a year. Only the admin can read `/analytics/`.
+- **Page views and actions have no names.** They are counted by the same random id as votes.
+  The same page within half an hour counts once. Common actions, such as opening
+  or liking a plan, are counted the same way, without saying which plan. The
+  admin's are not counted, and all of it is deleted after a year. Only the admin can read `/analytics/`.
 - **A failed email does not lose the proposal.** It stays in the admin list,
   and the Worker's logs record the failure.
 

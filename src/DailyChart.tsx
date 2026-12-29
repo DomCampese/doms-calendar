@@ -1,9 +1,7 @@
 import { useState } from 'preact/hooks'
-import type { Summary } from '../shared/analytics'
+import { countVisitors, NOTHING, type Summary } from '../shared/analytics'
 import { formatDate } from '../shared/dates'
 import './DailyChart.css'
-
-const NONE = { total: 0, visitors: 0 }
 
 const shortDate = (day: string) => formatDate(day, { month: 'short', day: 'numeric' })
 
@@ -12,7 +10,7 @@ export function DailyChart({ days, counts }: { days: string[]; counts: Summary['
   const today = days[days.length - 1]
   const [picked, setPicked] = useState(today)
   const most = Math.max(1, ...days.map((day) => counts[day]?.total ?? 0))
-  const { total, visitors } = counts[picked] ?? NONE
+  const { total, visitors } = counts[picked] ?? NOTHING
 
   function pick(e: PointerEvent & { currentTarget: HTMLElement }) {
     const { left, width } = e.currentTarget.getBoundingClientRect()
@@ -23,7 +21,7 @@ export function DailyChart({ days, counts }: { days: string[]; counts: Summary['
   return (
     <div class="daily" aria-hidden="true">
       <p>
-        <b>{total}</b> from {visitors} {visitors === 1 ? 'visitor' : 'visitors'},{' '}
+        <b>{total}</b> from {countVisitors(visitors)},{' '}
         {picked === today ? 'today' : formatDate(picked, { weekday: 'long', month: 'short', day: 'numeric' })}
       </p>
       <div class="plot">

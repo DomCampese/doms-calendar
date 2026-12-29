@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks'
-import { REPORT_DAYS, TRACKED, type Report, type Summary, type TrackedName } from '../shared/analytics'
+import { countVisitors, NOTHING, REPORT_DAYS, TRACKED, type Report, type Summary, type TrackedName } from '../shared/analytics'
 import { addDays, formatDate, isoDate } from '../shared/dates'
 import * as api from './api'
 import { DailyChart } from './DailyChart'
@@ -68,16 +68,16 @@ function Section({ name, days, summary }: { name: TrackedName; days: string[]; s
 
 function Details({ labels, summary }: { labels: Record<string, string>; summary: Summary }) {
   const rows = Object.entries(labels)
-    .map(([detail, label]) => ({ label, total: summary.details[detail]?.total ?? 0 }))
+    .map(([detail, label]) => ({ label, ...(summary.details[detail] ?? NOTHING) }))
     .sort((a, b) => b.total - a.total)
   const most = Math.max(1, rows[0].total)
   return (
     <ul class="details-chart">
-      {rows.map(({ label, total }) => (
+      {rows.map(({ label, total, visitors }) => (
         <li key={label}>
-          <span>{label}</span>
-          <span class="track"><i style={{ width: `${(total / most) * 100}%` }} /></span>
+          <span>{label} {total > 0 && <small>{countVisitors(visitors)}</small>}</span>
           <b>{total.toLocaleString('en-US')}</b>
+          <i style={{ width: `${(total / most) * 100}%` }} />
         </li>
       ))}
     </ul>

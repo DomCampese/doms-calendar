@@ -4,6 +4,7 @@ import type { CalendarEvent, Vote } from '../shared/events'
 import * as api from './api'
 import { Confetti } from './Confetti'
 import { success, tick } from './haptic'
+import { track } from './track'
 import './VoteButtons.css'
 
 const LIKED_KEY = 'doms-calendar-likes'
@@ -73,6 +74,7 @@ export function VoteButtons({ event, onVoted }: Props) {
     try {
       const { likes } = await api.vote(event.id, now)
       rememberVote(event.id, now)
+      if (now) void track('action', now === 1 ? 'like' : 'dislike')
       onVoted(event.id, likes)
     } catch (problem) {
       setError((problem as Error).message)

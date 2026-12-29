@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import { LIMITS, type Idea } from '../shared/events'
 import * as api from './api'
+import { track } from './track'
 import './Ideas.css'
 
 const focus = (box: HTMLTextAreaElement | null) => box?.focus()
@@ -16,6 +17,7 @@ export function IdeaForm({ proposer }: { proposer: string }) {
     setError('')
     try {
       await api.sendIdea(proposer, text)
+      void track('action', 'send-idea')
       setState('sent')
     } catch (problem) {
       setError((problem as Error).message)

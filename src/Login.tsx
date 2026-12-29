@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks'
 import { logIn } from './api'
 import { PosterArt, POSTERS } from './posters'
+import { track } from './track'
 import './Login.css'
 
 export function Login({ month, onDone }: { month: number; onDone(): void }) {
@@ -14,6 +15,7 @@ export function Login({ month, onDone }: { month: number; onDone(): void }) {
     setError('')
     try {
       await logIn(String(password))
+      void track('action', 'sign-in')
       onDone()
     } catch (problem) {
       setError((problem as Error).message)

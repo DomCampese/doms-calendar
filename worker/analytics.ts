@@ -1,11 +1,9 @@
 import { TRACKED, type Count, type Report, type Summary, type TrackedName } from '../shared/analytics'
 
-const REPEAT_MINUTES = 30
 const KEEP_DAYS = 365
 
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString()
 
-/** The same thing from the same browser within half an hour counts once. */
 export const track = (db: D1Database, name: TrackedName, detail: string, deviceId: string) =>
   db.batch([
     db
@@ -15,7 +13,7 @@ export const track = (db: D1Database, name: TrackedName, detail: string, deviceI
            SELECT 1 FROM analytics WHERE name = ?2 AND detail = ?3 AND device_id = ?4 AND created_at > ?5
          )`,
       )
-      .bind(minutesAgo(0), name, detail, deviceId, minutesAgo(REPEAT_MINUTES)),
+      .bind(minutesAgo(0), name, detail, deviceId, minutesAgo(TRACKED[name].repeatMinutes)),
     db.prepare('DELETE FROM analytics WHERE created_at < ?').bind(minutesAgo(KEEP_DAYS * 24 * 60)),
   ])
 
