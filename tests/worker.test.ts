@@ -396,6 +396,14 @@ it('counts page views without a password, and a repeat within half an hour once'
   vi.useRealTimers()
 })
 
+it('counts every action, even right after the same one', async () => {
+  const like = { name: 'action', detail: 'like', deviceId: DEVICE + 1 }
+  for (let i = 0; i < 2; i++) await makeRequest('POST', 'analytics', { body: like })
+  const today = new Date().toISOString().slice(0, 10)
+  const { action } = await readReport(await logIn('test-admin'), today)
+  expect(action.details).toEqual({ like: { total: 2, visitors: 1 } })
+})
+
 it('starts days at midnight where the admin is, and leaves out days before the first', async () => {
   const admin = await logIn('test-admin')
   const insert = env.DB.prepare("INSERT INTO analytics VALUES (?, 'page-view', 'calendar', ?)")

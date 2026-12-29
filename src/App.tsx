@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'preact/hooks'
+import type { DetailOf } from '../shared/analytics'
 import { formatDate, isoDate } from '../shared/dates'
 import {
   byStart,
@@ -23,7 +24,7 @@ import { Login } from './Login'
 import { MonthGrid } from './MonthGrid'
 import { PosterArt, POSTERS, usePageGround } from './posters'
 import { ShareButton } from './ShareButton'
-import { usePageView } from './track'
+import { track, usePageView } from './track'
 import { Version } from './Version'
 import { VoteButtons } from './VoteButtons'
 import './clash.css'
@@ -107,6 +108,7 @@ export function App() {
     if (hash.startsWith(PLAN_HASH)) {
       const event = calendar.events.find((e) => e.id === hash.slice(PLAN_HASH.length))
       if (event) setMonth(monthOf(event.startDate))
+      if (event) void track('plan-opened', 'link')
       setPanel(event ? { name: 'event', event } : { name: 'missing' })
     } else if (hash === PROPOSALS_HASH && calendar.role === 'admin') setPanel({ name: 'proposals' })
     else return
@@ -122,8 +124,26 @@ export function App() {
   const proposals = calendar?.proposals ?? []
   const isAdmin = role === 'admin'
   const addLabel = isAdmin ? 'Add a plan' : 'Suggest a plan'
-  const openForm = (date: string) => setPanel({ name: 'form', start: blankEvent(date) })
-  const openEvent = (event: CalendarEvent) => setPanel({ name: 'event', event })
+  function openForm(date: string) {
+    void track('action', 'start-suggestion')
+    setPanel({ name: 'form', start: blankEvent(date) })
+  }
+  const openEventFrom = (place: DetailOf<'plan-opened'>) => (event: CalendarEvent) => {
+    void track('plan-opened', place)
+    setPanel({ name: 'event', event })
+  }
+  function openDay(date: string) {
+    void track('action', 'open-day')
+    setPanel({ name: 'day', date })
+  }
+  function changeView(next: typeof view) {
+    void track('action', next === 'list' ? 'show-list' : 'show-month')
+    setView(next)
+  }
+  function changeMonth(next: typeof month) {
+    void track('action', 'change-month')
+    setMonth(next)
+  }
   /** An open plan is a copy from when it was opened, so its likes can be out of date. */
   const latest = (event: CalendarEvent) => events.find((e) => e.id === event.id) ?? event
   const showLikes = (id: string, likes: number) =>
@@ -135,7 +155,10 @@ export function App() {
     if (form.proposal) await api.approve(form.proposal.id, event)
     else if (form.editingId) await api.saveEvent(form.editingId, event)
     else if (isAdmin) await api.addEvent(event)
-    else await api.propose(proposer, email, event)
+    else {
+      await api.propose(proposer, email, event)
+      void track('action', 'send-suggestion')
+    }
     await refresh()
     if (isAdmin && !form.editingId) setAdded((count) => count + 1)
     setPanel(isAdmin ? null : { name: 'sent', proposer, emailed: email !== '' })
@@ -146,8 +169,8 @@ export function App() {
       <header class="top">
         <h1>Dom's Calendar {isAdmin && <span class="admin-tag">Admin</span>}</h1>
         <div class="views" role="group" aria-label="View">
-          <button type="button" aria-pressed={view === 'month'} onClick={() => setView('month')}>Month</button>
-          <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>List</button>
+          <button type="button" aria-pressed={view === 'month'} onClick={() => changeView('month')}>Month</button>
+          <button type="button" aria-pressed={view === 'list'} onClick={() => changeView('list')}>List</button>
         </div>
         {proposals.length > 0 && (
           <button type="button" class="plain" onClick={() => setPanel({ name: 'proposals' })}>
@@ -157,7 +180,7 @@ export function App() {
         {isAdmin && <a class="button plain" href="https://resend.com/emails" target="_blank" rel="noreferrer">Resend</a>}
         {isAdmin && <button type="button" class="plain" onClick={() => setPanel({ name: 'ideas' })}>Ideas</button>}
         {isAdmin && <a class="button plain" href={`${import.meta.env.BASE_URL}analytics/`}>Analytics</a>}
-        <ShareButton class="plain" title="Make plans with Dom" path="about/" />
+        <ShareButton class="plain" title="Make plans with Dom" path="about/" onShare={() => void track('action', 'share-calendar')} />
         <button type="button" class="plain" onClick={signOut}>Sign out</button>
         <button type="button" class="primary" disabled={!calendar} onClick={() => openForm(inThisMonth || view === 'list' ? today : firstDay)}>{addLabel}</button>
       </header>
@@ -172,20 +195,20 @@ export function App() {
               {formatDate(firstDay, { month: 'long' })} <span>{month.year}</span>
             </h2>
             <nav aria-label="Change month">
-              <button type="button" onClick={() => setMonth(shiftMonth(month, -1))}>
+              <button type="button" onClick={() => changeMonth(shiftMonth(month, -1))}>
                 {formatDate(isoDate(2000, shiftMonth(month, -1).month, 1), { month: 'short' })}
               </button>
-              <button type="button" disabled={inThisMonth} onClick={() => setMonth(monthOf(today))}>Today</button>
-              <button type="button" onClick={() => setMonth(shiftMonth(month, 1))}>
+              <button type="button" disabled={inThisMonth} onClick={() => changeMonth(monthOf(today))}>Today</button>
+              <button type="button" onClick={() => changeMonth(shiftMonth(month, 1))}>
                 {formatDate(isoDate(2000, shiftMonth(month, 1).month, 1), { month: 'short' })}
               </button>
             </nav>
           </div>
-          <MonthGrid month={month} today={today} events={events} onDay={(date) => setPanel({ name: 'day', date })} onEvent={openEvent} />
+          <MonthGrid month={month} today={today} events={events} onDay={openDay} onEvent={openEventFrom('month')} />
         </div>
         <div class="list-view">
           {calendar
-            ? <Agenda events={events} today={today} onEvent={openEvent} onVoted={showLikes} />
+            ? <Agenda events={events} today={today} onEvent={openEventFrom('list')} onVoted={showLikes} />
             : !error && <AgendaSkeleton month={monthOf(today).month} />}
         </div>
         <footer>
@@ -206,7 +229,7 @@ export function App() {
           {events.some((e) => shownOn(e, panel.date)) ? (
             <ul class="day-list">
               {events.filter((e) => shownOn(e, panel.date)).sort(byStart).map((event) => (
-                <AgendaRow key={event.id} event={event} events={events} onEvent={openEvent} onVoted={showLikes} />
+                <AgendaRow key={event.id} event={event} events={events} onEvent={openEventFrom('day')} onVoted={showLikes} />
               ))}
             </ul>
           ) : (
@@ -221,7 +244,7 @@ export function App() {
       {panel?.name === 'event' && (
         <Dialog key={panel.event.id} title={panel.event.title} onClose={closePanel}>
           <EventCard event={panel.event} />
-          <Clashes events={clashesWith(panel.event, events)} onEvent={openEvent} />
+          <Clashes events={clashesWith(panel.event, events)} onEvent={openEventFrom('overlap')} />
           <div class="plan-actions">
             <div class="actions">
               {isAdmin && (
@@ -233,7 +256,7 @@ export function App() {
                   Edit
                 </button>
               )}
-              {!panel.event.busy && <ShareButton title={panel.event.title} path={PLAN_HASH + panel.event.id} />}
+              {!panel.event.busy && <ShareButton title={panel.event.title} path={PLAN_HASH + panel.event.id} onShare={() => void track('action', 'share-plan')} />}
               {isAdmin && (
                 <DeleteButton
                   id={panel.event.id}
