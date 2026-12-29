@@ -1,0 +1,50 @@
+.daily > p {
+  margin: 0 0 14px;
+}
+
+.plot {
+  position: relative;
+  border-block: 1px solid var(--rule);
+}
+
+.most {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  color: var(--faded);
+  font-size: 0.875rem;
+}
+
+/* Sliding across picks a day, while sliding up or down still scrolls the page. */
+.columns {
+  display: flex;
+  height: 160px;
+  touch-action: pan-y;
+}
+
+.columns span {
+  display: grid;
+  flex: 1;
+  padding-inline: 1px;
+  align-items: end;
+  justify-items: center;
+}
+
+.columns i {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--cobalt);
+}
+
+.columns .picked {
+  background: var(--rule);
+}
+
+.ends {
+  display: flex;
+  padding-top: 4px;
+  justify-content: space-between;
+  color: var(--faded);
+  font-size: 0.875rem;
+}

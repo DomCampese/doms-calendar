@@ -24,6 +24,7 @@ import { Login } from './Login'
 import { MonthGrid } from './MonthGrid'
 import { PosterArt, POSTERS, usePageGround } from './posters'
 import { ShareButton } from './ShareButton'
+import { usePageView } from './track'
 import { Version } from './Version'
 import './clash.css'
 import './kinds.css'
@@ -112,6 +113,7 @@ export function App() {
     history.replaceState(null, '', location.pathname)
   }, [calendar])
 
+  usePageView(signedIn ? 'calendar' : 'login')
   usePageGround(POSTERS[(signedIn ? month : monthOf(today)).month - 1].ground)
   if (!signedIn) return <Login month={monthOf(today).month} onDone={() => setSignedIn(true)} />
 
@@ -154,6 +156,7 @@ export function App() {
         )}
         {isAdmin && <a class="button plain" href="https://resend.com/emails" target="_blank" rel="noreferrer">Resend</a>}
         {isAdmin && <button type="button" class="plain" onClick={() => setPanel({ name: 'ideas' })}>Ideas</button>}
+        {isAdmin && <a class="button plain" href={`${import.meta.env.BASE_URL}analytics/`}>Analytics</a>}
         <ShareButton class="plain" title="Make plans with Dom" path="about/" />
         <button type="button" class="plain" onClick={signOut}>Sign out</button>
         <button type="button" class="primary" disabled={!calendar} onClick={() => openForm(inThisMonth || view === 'list' ? today : firstDay)}>{addLabel}</button>

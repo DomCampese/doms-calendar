@@ -15,6 +15,9 @@ The page at `/about/` explains the calendar and needs no password. The
 calendar's **Share** button sends its link. **Share** on a plan sends a link that
 opens that plan after the password. Private plans don't have it.
 
+To count something new, add it to `shared/analytics.ts` and call `track` from
+`src/track.ts`. The analytics page then has a section for it.
+
 `shared/` holds the date, overlap and validation rules both sides use.
 
 Every push to `main` tests and deploys. To change a password, change its
@@ -51,6 +54,9 @@ can stop it. The buttons work the same without it.
   their name, after a proposal. Only the admin can read them.
 - **A like is one per browser, with no name.** Each browser makes up a random id
   for it. Private plans take no likes.
+- **Page views have no names.** They are counted by the same random id as likes.
+  The same page within half an hour counts once, the admin's are not counted,
+  and they are deleted after a year. Only the admin can read `/analytics/`.
 - **A failed email does not lose the proposal.** It stays in the admin list,
   and the Worker's logs record the failure.
 
