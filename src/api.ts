@@ -1,5 +1,5 @@
 import type { Report } from '../shared/analytics'
-import type { CalendarEvent, EventInput, Idea, Proposal, Role } from '../shared/events'
+import type { CalendarEvent, EventInput, Idea, Proposal, Role, Vote } from '../shared/events'
 
 const API_URL: string = import.meta.env.VITE_API_URL ?? ''
 const SESSION_KEY = 'doms-calendar-token'
@@ -63,8 +63,8 @@ function deviceId() {
   localStorage.setItem(DEVICE_ID_KEY, id)
   return id
 }
-export const likeEvent = (id: string, liked: boolean) =>
-  makeRequest<{ likes: number }>('PUT', `events/${id}/like`, { deviceId: deviceId(), liked })
+export const vote = (id: string, vote: Vote) =>
+  makeRequest<{ likes: number }>('PUT', `events/${id}/vote`, { deviceId: deviceId(), vote })
 export const propose = (proposer: string, email: string, event: EventInput) =>
   makeRequest('POST', 'proposals', { ...event, proposer, email })
 export const approve = (id: string, event: EventInput) =>

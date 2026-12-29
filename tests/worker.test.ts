@@ -185,32 +185,46 @@ it('shows friends who suggested a plan, also after an edit', async () => {
   expect((await calendar(viewer)).events[0]).toMatchObject({ title: 'Dinner', proposer: 'Ruth' })
 })
 
-it('counts one like per device, and forgets them with the plan', async () => {
+it('counts one vote per device, and forgets them with the plan', async () => {
   const [admin, friend] = [await logIn('test-admin'), await logIn('test-view')]
   const add = async (busy: boolean) =>
     (await (await makeRequest('POST', 'events', { token: admin, body: { ...trip, busy } })).json<CalendarEvent>()).id
   const [open, hidden] = [await add(false), await add(true)]
-  const like = (id: string, deviceId: string, liked = true, token = friend) =>
-    makeRequest('PUT', `events/${id}/like`, { token, body: { deviceId, liked } })
+  const vote = (id: string, deviceId: string, value: unknown = 1, token = friend) =>
+    makeRequest('PUT', `events/${id}/vote`, { token, body: { deviceId, vote: value } })
+  const likesAfter = async (...args: Parameters<typeof vote>) => (await (await vote(...args)).json<{ likes: number }>()).likes
   const [one, two] = [crypto.randomUUID(), crypto.randomUUID()]
 
-  await like(open, one)
-  await like(open, one)
-  expect(await (await like(open, two, true, admin)).json()).toEqual({ likes: 2 })
+  expect(await likesAfter(open, one)).toBe(1)
+  expect(await likesAfter(open, one)).toBe(1)
+  expect(await likesAfter(open, two, 1, admin)).toBe(2)
   expect((await calendar(friend)).events.map((e) => e.likes).sort()).toEqual([0, 2])
-  await like(open, two, false)
-  expect(await (await like(open, two, false)).json()).toEqual({ likes: 1 })
+  expect(await likesAfter(open, two, -1)).toBe(0)
+  expect(await likesAfter(open, one, -1)).toBe(-2)
+  expect((await calendar(friend)).events.find((e) => e.id === open)?.likes).toBe(-2)
+  expect(await likesAfter(open, one, 0)).toBe(-1)
+  expect(await likesAfter(open, one, 0)).toBe(-1)
 
-  expect((await like(hidden, one)).status).toBe(404)
-  expect((await like('gone', one)).status).toBe(404)
-  expect((await like(open, 'x')).status).toBe(400)
-  expect((await like(open, one, true, '')).status).toBe(401)
+  expect((await vote(hidden, one)).status).toBe(404)
+  expect((await vote('gone', one)).status).toBe(404)
+  expect((await vote(open, 'x')).status).toBe(400)
+  for (const value of [2, '1', true, null]) expect((await vote(open, one, value)).status).toBe(400)
+  expect((await vote(open, one, 1, '')).status).toBe(401)
   await makeRequest('PUT', `events/${open}`, { token: admin, body: { ...trip, busy: false, title: 'Dinner' } })
-  expect((await calendar(friend)).events.find((e) => e.id === open)?.likes).toBe(1)
+  expect((await calendar(friend)).events.find((e) => e.id === open)?.likes).toBe(-1)
   await makeRequest('PUT', `events/${open}`, { token: admin, body: trip })
   expect((await calendar(friend)).events.map((e) => e.likes)).toEqual([0, 0])
   await makeRequest('DELETE', `events/${open}`, { token: admin })
-  expect((await env.DB.prepare('SELECT * FROM likes').all()).results).toEqual([])
+  expect((await env.DB.prepare('SELECT * FROM votes').all()).results).toEqual([])
+})
+
+it('still takes likes from pages opened before dislikes', async () => {
+  const token = await logIn('test-admin')
+  const { id } = await (await makeRequest('POST', 'events', { token, body: { ...trip, busy: false } })).json<CalendarEvent>()
+  const like = (liked: boolean) =>
+    makeRequest('PUT', `events/${id}/like`, { token, body: { deviceId: '00000000-0000-4000-8000-000000000001', liked } })
+  expect(await (await like(true)).json()).toEqual({ likes: 1 })
+  expect(await (await like(false)).json()).toEqual({ likes: 0 })
 })
 
 it('keeps a plan private and tentative when the friend asks', async () => {
