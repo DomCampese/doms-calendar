@@ -52,10 +52,9 @@ can stop it. The buttons work the same without it.
   is deleted when the proposal is answered.
 - **Resolving an idea for the calendar deletes it.** Friends can send one, with
   their name, after a proposal. Only the admin can read them.
-- **Each browser has one vote on a plan, with no name.** The number is likes minus
-  dislikes, so it can go below zero. Each browser makes up a random id for its
-  votes. Private plans take none.
-- **Page views and actions have no names.** They are counted by the same random id as votes.
+- **A like is one per browser, with no name.** Each browser makes up a random id
+  for it. Private plans take no likes.
+- **Page views and actions have no names.** They are counted by the same random id as likes.
   The same page within half an hour counts once. Common actions, such as opening
   or liking a plan, are counted the same way, without saying which plan. The
   admin's are not counted, and all of it is deleted after a year. Only the admin can read `/analytics/`.

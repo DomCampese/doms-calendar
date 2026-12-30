@@ -31,21 +31,28 @@
 }
 
 /* On top of the plan, not inside its button. */
-.agenda-item > .votes {
+.agenda-item > .like {
   position: absolute;
   top: 50%;
   right: 10px;
   transform: translateY(-50%);
+  border-color: var(--ink);
+  background: var(--paper);
+  color: var(--ink);
 }
 
 /* The message goes under the plan, so the middle is no longer the plan's. */
-.agenda-item:has(> .error) > .votes {
+.agenda-item:has(> .error) > .like {
   top: 15px;
   transform: none;
 }
 
-.agenda-item:has(> .votes) .bar {
-  padding-right: 102px;
+.agenda-item > .like[aria-pressed='true'] {
+  background: var(--banana);
+}
+
+.agenda-item:has(> .like) .bar {
+  padding-right: 86px;
 }
 
 .agenda-date {

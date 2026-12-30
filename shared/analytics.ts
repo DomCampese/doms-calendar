@@ -28,7 +28,6 @@ export const TRACKED = {
     details: {
       'sign-in': 'Sign in',
       like: 'Like a plan',
-      dislike: 'Dislike a plan',
       'start-suggestion': 'Start a suggestion',
       'send-suggestion': 'Send a suggestion',
       'send-idea': 'Send an idea',
