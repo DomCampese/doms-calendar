@@ -1,4 +1,4 @@
-import type { CalendarEvent, EventInput, Idea, Kind, Proposal, Vote } from '../shared/events'
+import type { CalendarEvent, EventInput, Idea, Kind, Proposal } from '../shared/events'
 
 interface PlanRow {
   id: string
@@ -54,12 +54,11 @@ const planValues = (e: EventInput) => [
   Number(e.busy),
 ]
 
-const LIKES = '(SELECT COALESCE(SUM(vote), 0) FROM votes WHERE event_id = events.id) AS likes'
-
 export async function listEvents(db: D1Database): Promise<CalendarEvent[]> {
   const { results } = await db
     .prepare(
-      `SELECT *, ${LIKES} FROM events ORDER BY start_date, start_time`,
+      `SELECT *, (SELECT COUNT(*) FROM likes WHERE event_id = events.id) AS likes
+       FROM events ORDER BY start_date, start_time`,
     )
     .all<PlanRow & { likes: number }>()
   return results.map((row) => ({ ...planFrom(row), likes: row.likes }))
@@ -86,18 +85,18 @@ export const deleteEvent = (db: D1Database, id: string) =>
   db.prepare('DELETE FROM events WHERE id = ?').bind(id).run()
 
 /** Returns the new count, or null if friends cannot see the plan. */
-export async function voteOnEvent(db: D1Database, id: string, deviceId: string, vote: Vote) {
+export async function likeEvent(db: D1Database, id: string, deviceId: string, liked: boolean) {
   const [, counted] = await db.batch<{ likes: number }>([
-    vote
+    liked
       ? db
-          .prepare(
-            `INSERT INTO votes (event_id, device_id, vote) SELECT id, ?, ? FROM events WHERE id = ? AND busy = 0
-             ON CONFLICT DO UPDATE SET vote = excluded.vote`,
-          )
-          .bind(deviceId, vote, id)
-      : db.prepare('DELETE FROM votes WHERE device_id = ? AND event_id = ?').bind(deviceId, id),
+          .prepare('INSERT OR IGNORE INTO likes SELECT id, ? FROM events WHERE id = ? AND busy = 0')
+          .bind(deviceId, id)
+      : db.prepare('DELETE FROM likes WHERE device_id = ? AND event_id = ?').bind(deviceId, id),
     db
-      .prepare(`SELECT ${LIKES} FROM events WHERE id = ? AND busy = 0`)
+      .prepare(
+        `SELECT (SELECT COUNT(*) FROM likes WHERE event_id = events.id) AS likes
+         FROM events WHERE id = ? AND busy = 0`,
+      )
       .bind(id),
   ])
   return counted.results[0]?.likes ?? null

@@ -169,7 +169,7 @@
   overflow-wrap: anywhere;
 }
 
-/* The votes keep their place on the right when the others need two lines. */
+/* The like button keeps its place on the right when the others need two lines. */
 .plan-actions {
   display: flex;
   flex-wrap: wrap;
@@ -184,11 +184,6 @@
 
 .plan-actions .actions button {
   padding-inline: 10px;
-}
-
-/* Level with the taller buttons beside it. */
-.plan-actions > .votes {
-  margin-top: 5px;
 }
 
 .plan-actions > .error {

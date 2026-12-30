@@ -20,13 +20,13 @@ import { Dialog } from './Dialog'
 import { blankEvent, EventForm } from './EventForm'
 import { IdeaForm, IdeaList } from './Ideas'
 import { KIND_LABELS, LEGEND } from './kinds'
+import { LikeButton } from './LikeButton'
 import { Login } from './Login'
 import { MonthGrid } from './MonthGrid'
 import { PosterArt, POSTERS, usePageGround } from './posters'
 import { ShareButton } from './ShareButton'
 import { track, usePageView } from './track'
 import { Version } from './Version'
-import { VoteButtons } from './VoteButtons'
 import './clash.css'
 import './kinds.css'
 import './App.css'
@@ -208,7 +208,7 @@ export function App() {
         </div>
         <div class="list-view">
           {calendar
-            ? <Agenda events={events} today={today} onEvent={openEventFrom('list')} onVoted={showLikes} />
+            ? <Agenda events={events} today={today} onEvent={openEventFrom('list')} onLiked={showLikes} />
             : !error && <AgendaSkeleton month={monthOf(today).month} />}
         </div>
         <footer>
@@ -229,7 +229,7 @@ export function App() {
           {events.some((e) => shownOn(e, panel.date)) ? (
             <ul class="day-list">
               {events.filter((e) => shownOn(e, panel.date)).sort(byStart).map((event) => (
-                <AgendaRow key={event.id} event={event} events={events} onEvent={openEventFrom('day')} onVoted={showLikes} />
+                <AgendaRow key={event.id} event={event} events={events} onEvent={openEventFrom('day')} onLiked={showLikes} />
               ))}
             </ul>
           ) : (
@@ -267,7 +267,7 @@ export function App() {
                 />
               )}
             </div>
-            {!panel.event.busy && <VoteButtons event={latest(panel.event)} onVoted={showLikes} />}
+            {!panel.event.busy && <LikeButton event={latest(panel.event)} onLiked={showLikes} />}
           </div>
         </Dialog>
       )}
